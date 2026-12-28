@@ -2,53 +2,60 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}body{overflow:hidden;font:15px Rubik,system-ui,sans-serif;color:#eef1ff;background:#111a35}canvas{display:block}
-.p{position:fixed;background:#141a30d9;border:1px solid #ffffff1f;border-radius:14px;padding:14px;backdrop-filter:blur(12px);box-shadow:0 10px 30px #0006;animation:in .4s}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-#menu{left:6vw;top:50%;translate:0 -50%;width:min(340px,88vw);max-height:96vh;overflow:auto;text-align:center}
-h1{font-size:52px;font-weight:900;letter-spacing:-2px}
-input[type=text],input:not([type]){width:100%;padding:12px;margin:12px 0 4px;border-radius:9px;border:2px solid #ffffff22;background:#0007;color:#fff;font:inherit}
-button{font:600 16px Rubik,sans-serif;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#ffffff1c;transition:.2s}button:hover{filter:brightness(1.2);transform:translateY(-2px)}
-button.go{width:100%;padding:15px;font-size:22px;background:linear-gradient(135deg,#ff4d5e,#7b4dff);margin-top:10px}button:disabled{opacity:.5}
-#wheel{width:130px;height:130px;border-radius:50%;cursor:crosshair;margin:8px auto;touch-action:none}
-#tl{top:12px;left:12px}#lb{top:12px;right:12px;width:220px}#bl{bottom:12px;left:12px;width:220px}#br{bottom:12px;right:12px}
-#lb div{display:flex;justify-content:space-between;padding:2px 4px}#lb .me{background:#7b4dff88;border-radius:5px}
-#bar{height:8px;background:#0008;border-radius:4px;margin-top:6px}#fill{height:100%;background:#ffd21e;border-radius:4px;transition:width .2s}
-#dead,#set{left:50%;top:50%;translate:-50% -50%;width:300px;text-align:center;z-index:2}
-#set label{display:flex;justify-content:space-between;margin:10px 0}
-#menu select,#menu input.f,#set select{width:100%;padding:8px;margin-top:6px;border-radius:8px;background:#0009;color:#fff;border:1px solid #ffffff33;font:inherit}
-#set{max-height:92vh;overflow:auto}#set select{width:auto}.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
-#toast{position:fixed;top:18%;width:100%;text-align:center;font-size:24px;font-weight:900;text-shadow:0 2px 8px #000;transition:opacity .4s;pointer-events:none}
+.p{position:fixed;background:linear-gradient(160deg,#1d2444ee,#10142aee);border:1px solid #ffffff17;border-radius:16px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 14px 40px #0007;animation:in .25s}
+@keyframes in{from{opacity:0;scale:.96}}
+#menu{left:4vw;top:50%;translate:0 -50%;width:min(320px,92vw);max-height:96vh;overflow:auto}
+h1{font-size:46px;font-weight:900;letter-spacing:-2px}
+input,select{font:inherit;color:#fff;background:#0007;border:1px solid #ffffff22;border-radius:9px;padding:10px}
+#menu input:not([type=range]){width:100%;margin-top:10px}
+button{font:600 14px Rubik,sans-serif;color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#ffffff14;transition:.18s}button:hover{background:#ffffff2b;translate:0 -1px}
+button.go{background:linear-gradient(135deg,#ff4d5e,#7b4dff);width:100%;margin-top:10px;font-size:17px;padding:13px}
+#wheel{width:110px;height:110px;border-radius:50%;cursor:crosshair;margin:6px auto;touch-action:none}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}.row>button{flex:1}
+.modal{left:50%;top:50%;translate:-50% -50%;width:min(620px,94vw);max-height:90vh;overflow:auto;z-index:3}.small{width:300px;text-align:center}
+#pause,#dead{box-shadow:0 0 0 100vmax #0008}
+#set{display:flex;flex-direction:column;height:min(470px,90vh)}#cols{display:flex;gap:16px;flex:1;min-height:0;margin:12px 0}
+#tabs{display:flex;flex-direction:column;gap:6px}#tabs .on{background:#7b4dff}
+#panes{flex:1;overflow:auto}#panes label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12}
+small{display:block;color:#aab2d5}
+input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:11px;padding:0;position:relative;cursor:pointer;flex:none}input[type=checkbox]:after{content:'';position:absolute;width:16px;height:16px;border-radius:8px;background:#fff;top:2px;left:2px;transition:.2s}input[type=checkbox]:checked{background:#7b4dff}input[type=checkbox]:checked:after{left:20px}
+#flist .row{background:#ffffff0c;border-radius:9px;padding:6px 10px}#flist .row>span{flex:1}#flist .row>button{flex:none;padding:6px 10px}h3{font-size:14px;margin-top:14px;color:#aab2d5}
+#lb{top:12px;right:12px;width:210px}#lb div{display:flex;justify-content:space-between;padding:2px 4px}#lb .me{background:#7b4dff88;border-radius:5px}
+#bl{bottom:14px;left:14px;width:190px;padding:12px 14px}#bl b{font-size:22px;float:right}#bar{height:7px;background:#0008;border-radius:4px;margin-top:6px;clear:both}#fill{height:100%;background:#ffd21e;border-radius:4px;transition:width .15s}
+#perf{position:fixed;right:10px;bottom:8px;text-align:right;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
+#toast{position:fixed;top:14%;width:100%;text-align:center;font-size:20px;font-weight:600;text-shadow:0 2px 8px #000;transition:opacity .4s;pointer-events:none;z-index:4}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="menu" class="p"><h1>BRICK.IO</h1><p>BUILD. STACK. DOMINATE.</p>
 <input id="name" maxlength="16" placeholder="Username" autocomplete="off"><div id="avail">&nbsp;</div>
-<canvas id="wheel" width="130" height="130" title="Brick colour"></canvas>
-<input id="light" type="range" min="20" max="75" value="50" aria-label="Brightness">
-<button class="go" id="play">PLAY</button><div class="row"><button id="bc">CREATE SERVER</button><button id="bj">JOIN SERVER</button></div><button id="bs">Settings</button>
-<div id="pc" hidden><input class="f" id="title" maxlength="24" placeholder="Server name"><input class="f" id="cap" type="number" min="2" max="50" value="50" aria-label="Maximum players"><button class="go" id="make">Create and join</button></div>
-<div id="pj" hidden><input class="f" id="code" maxlength="8" placeholder="Server code"><button class="go" id="joincode">JOIN</button></div>
-<p id="stats">Connecting…</p><small>v1.0</small></div>
-<div id="hud" hidden><div class="p" id="tl"></div><div class="p" id="lb"></div>
-<div class="p" id="bl"><b id="me"></b><div id="count"></div><div id="bar"><div id="fill"></div></div></div>
-<div class="p" id="br">WASD / arrows <button id="gear" aria-label="Settings">⚙</button> <button id="mute" aria-label="Mute">🔊</button></div></div>
-<div id="set" class="p" hidden><h2>Settings</h2>
-<label>Master volume<input id="vol" type="range" max="1" step=".05" value=".6"></label>
-<label>Collecting<input id="vc" type="range" max="1" step=".05" value=".6"></label>
-<label>Tower upgrade<input id="vu" type="range" max="1" step=".05" value=".9"></label>
-<label>Interface<input id="vi" type="range" max="1" step=".05" value=".5"></label>
-<label>Camera distance<input id="zoom" type="range" min=".7" max="1.6" step=".05" value="1"></label>
-<label>Graphics<select id="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2" selected>High</option><option value="3">Ultra</option></select></label>
-<label>Camera sensitivity<input id="sens" type="range" min="2" max="12" value="6"></label>
-<label>Leaderboard<input id="showlb" type="checkbox" checked></label>
-<label>Player names<input id="shownames" type="checkbox" checked></label>
-<label>Notifications<input id="shownotes" type="checkbox" checked></label>
-<label>FPS counter<input id="showfps" type="checkbox"></label>
-<label>Ping<input id="showping" type="checkbox"></label>
-<button id="close">Resume</button> <button id="exit">Exit to menu</button></div>
-<div id="dead" class="p" hidden><h2 id="by"></h2><p id="res"></p><button class="go" id="again">PLAY AGAIN</button><button id="home">Main menu</button></div>
+<div class="row"><canvas id="wheel" width="130" height="130"></canvas><input id="light" type="range" min="20" max="75" value="50" aria-label="Brightness" style="width:110px"></div>
+<button class="go" id="play">▶ PLAY</button>
+<div class="row"><button id="bc">＋ CREATE SERVER</button><button id="bj">🔑 JOIN SERVER</button></div>
+<div id="pc" hidden><input id="title" maxlength="24" placeholder="Server name"><input id="cap" type="number" min="2" max="50" value="50" aria-label="Maximum players"><button class="go" id="make">Create and join</button></div>
+<div id="pj" hidden><input id="code" maxlength="8" placeholder="Server code"><button class="go" id="joincode">JOIN</button></div>
+<div class="row"><button id="bf">👥 FRIENDS</button><button id="bi">✉ INVITES <b id="badge"></b></button></div>
+<div class="row"><button id="bs">⚙ SETTINGS</button></div><p id="stats">Connecting…</p></div>
+<div id="hud" hidden><div class="p" id="lb"></div><div class="p" id="bl">Tower height <b id="height">1</b><div id="count" style="clear:both"></div><div id="bar"><div id="fill"></div></div></div></div>
+<div id="perf"></div>
+<div id="pause" class="p modal small" hidden><h2>BRICK.IO – PAUSED</h2><button class="go" id="resume">RESUME</button>
+<div class="row"><button id="ps">SETTINGS</button></div><div class="row"><button id="pf">FRIENDS</button></div><div class="row"><button id="pi">INVITE FRIENDS</button></div><div class="row"><button id="exit">LEAVE GAME</button></div>
+<p id="pcode" hidden>Server code <b></b> <button id="copy">Copy</button></p></div>
+<div id="set" class="p modal" hidden><h2>Settings</h2><div id="cols"><nav id="tabs"><button data-t="General">General</button><button data-t="Graphics">Graphics</button><button data-t="Audio">Audio</button><button data-t="Gameplay">Gameplay</button><button data-t="Performance">Performance</button></nav><div id="panes"><div data-p="General"><label><span>Player names<small></small></span><input id="shownames" type="checkbox" checked></label><label><span>Leaderboard<small></small></span><input id="showlb" type="checkbox" checked></label><label><span>Camera sensitivity<small>How quickly the camera follows</small></span><input id="sens" type="range" min="2" max="12" step="1" value="6"></label><label><span>Camera zoom<small></small></span><input id="zoom" type="range" min="0.7" max="1.6" step=".05" value="1"></label></div><div data-p="Graphics"><label><span>Quality<small>Sets everything below</small></span><select id="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2" selected>High</option><option value="3">Ultra</option><option value="4">RTX / Ultra Realism</option></select></label><label><span>RTX / Ultra Realism<small>Simulated with WebGL, not hardware ray tracing</small></span><input id="rtx" type="checkbox"></label><label><span>Shadows<small></small></span><select id="shq"><option value="0">Off</option><option value="1">Low</option><option value="2" selected>High</option><option value="3">Ultra</option></select></label><label><span>Reflections<small></small></span><select id="rfq"><option value="0">Off</option><option value="1" selected>Standard</option><option value="2">Strong</option></select></label><label><span>Anti-aliasing<small></small></span><select id="aaq"><option value="0">Off</option><option value="1" selected>Smooth</option><option value="2">Supersampled</option></select></label><label><span>Ambient occlusion<small>Soft contact shading</small></span><input id="aoq" type="checkbox"></label><label><span>Effects<small>Glow and debris</small></span><select id="fxq"><option value="0" selected>Simple</option><option value="1">Full</option></select></label></div><div data-p="Audio"><label><span>Master<small></small></span><input id="vol" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Music<small></small></span><input id="vm" type="range" min="0" max="1" step=".05" value="0.3"></label><label><span>Brick collection<small></small></span><input id="vc" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Tower upgrade<small></small></span><input id="vu" type="range" min="0" max="1" step=".05" value="0.9"></label><label><span>Interface<small></small></span><input id="vi" type="range" min="0" max="1" step=".05" value="0.5"></label></div><div data-p="Gameplay"><label><span>Arrow keys<small>Move with arrows as well as WASD</small></span><input id="arrows" type="checkbox" checked></label><label><span>Camera follows height<small>Zoom out as your tower grows</small></span><input id="follow" type="checkbox" checked></label><label><span>Notifications<small></small></span><input id="shownotes" type="checkbox" checked></label></div><div data-p="Performance"><label><span>FPS counter<small></small></span><input id="showfps" type="checkbox"></label><label><span>Ping<small></small></span><input id="showping" type="checkbox"></label><label><span>Render statistics<small>Draw calls and triangles</small></span><input id="showstats" type="checkbox"></label></div></div></div><button id="close">Back</button></div>
+<div id="fr" class="p modal" hidden><h2>Friends</h2><div class="row"><input id="q" maxlength="16" placeholder="Search by exact username" style="flex:1"><button id="search" style="flex:none">Search</button></div><div id="found"></div><div id="flist"></div><div class="row"><button id="fclose">Back</button></div></div>
+<div id="dead" class="p modal small" hidden><h2 id="by"></h2><p id="res"></p><button class="go" id="again">PLAY AGAIN</button><div class="row"><button id="home">Main menu</button></div></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/SimplexNoise.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SSAOShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 const SERVER=''; // Only for GitHub Pages: your server URL, e.g. 'https://brickio.onrender.com'
 const $=id=>document.getElementById(id), store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -56,33 +63,44 @@ const sock=io(SERVER||undefined);
 let color=store.get('color')||'#e3000b', playing=false, myId=null, token=null, half=180, pred=null, foods=[], shake=0;
 $('name').value=store.get('name')||'';
 
-const R=new THREE.WebGLRenderer({antialias:true});document.body.prepend(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const R=new THREE.WebGLRenderer({antialias:false});document.body.prepend(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#8fd0ff');scene.fog=new THREE.Fog('#8fd0ff',120,320);
 const cam=new THREE.PerspectiveCamera(50,1,1,1500);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}onresize=size;size();
 scene.add(new THREE.HemisphereLight('#ffffff','#446644',.75));
 const sun=new THREE.DirectionalLight('#fff5e0',.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:250});scene.add(sun,sun.target);
-const plastic=c=>new THREE.MeshPhongMaterial({color:c,shininess:70,specular:'#555555'});
-
+const G={ratio:1.25,shq:2,rfq:1,aaq:1,ao:false,fx:0,rtx:false};
+// Fine grain so RTX plastic is not perfectly smooth
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d');for(let i=0;i<16384;i++){const v=205+Math.random()*50|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(i%128,i/128|0,1,1);}}
+const grain=new THREE.CanvasTexture(gc);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;
+// A small studio scene, baked into the reflection map
+const env=(()=>{const e=new THREE.Scene();e.background=new THREE.Color('#7fa8d8');for(const [x,y,z,c] of [[0,9,0,'#ffffff'],[9,3,4,'#fff0cc'],[-9,2,-3,'#bcd4ff'],[0,-9,0,'#2c6a32']]){const m=new THREE.Mesh(new THREE.BoxGeometry(7,7,7),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m);}return new THREE.PMREMGenerator(R).fromScene(e,.04).texture;})();
+function plastic(c){let m;
+  if(G.rtx)m=new THREE.MeshPhysicalMaterial({color:c,roughness:.34,roughnessMap:grain,clearcoat:1,clearcoatRoughness:.12,envMap:env,envMapIntensity:G.rfq*.45});
+  else if(G.rfq)m=new THREE.MeshStandardMaterial({color:c,roughness:G.rfq>1?.3:.5,envMap:env,envMapIntensity:G.rfq*.3});
+  else m=new THREE.MeshPhongMaterial({color:c,shininess:60,specular:'#444444'});
+  m.userData.plastic=true;return m;}
+// One stud shape, shared by the floor and every brick
+const STUD_R=.3,STUD_H=.22,STUD=new THREE.LatheGeometry([[STUD_R,0],[STUD_R,STUD_H-.04],[STUD_R-.04,STUD_H],[0,STUD_H]].map(p=>new THREE.Vector2(...p)),12);
 // Rounded box with studs, merged into one geometry so a whole tower is one draw call
 function brick(w,d,h){
   const s=new THREE.Shape(),b=.08,x=w/2-b,z=d/2-b;s.moveTo(-x,-z);s.lineTo(x,-z);s.lineTo(x,z);s.lineTo(-x,z);
   const parts=[new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b-.02,bevelSegments:2}).rotateX(-Math.PI/2).translate(0,b,0)];
-  for(let i=0;i<w;i++)for(let j=0;j<d;j++)parts.push(new THREE.CylinderGeometry(.3,.3,.22,14).translate(i-(w-1)/2,h+.11,j-(d-1)/2));
-  const pos=[],nor=[];for(let g of parts){if(g.index)g=g.toNonIndexed();pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
-  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return out;
+  for(let i=0;i<w;i++)for(let j=0;j<d;j++)parts.push(STUD.clone().translate(i-(w-1)/2,h,j-(d-1)/2));
+  const pos=[],nor=[],uv=[];for(let g of parts){if(g.index)g=g.toNonIndexed();pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);uv.push(...g.attributes.uv.array);}out_uv=uv;
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));out.setAttribute('uv',new THREE.Float32BufferAttribute(out_uv,2));return out;
 }
 const speedOf=h=>11+15/(1+Math.pow((h-1)/14,1.3));
-const BH=1.2, big=brick(4,2,BH), MAX=400;
+let out_uv;const BH=1.2, unit=brick(1,1,BH), big=brick(4,2,BH), MAX=400;
 
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360).rotateX(-Math.PI/2),plastic('#35a83c'));ground.receiveShadow=true;scene.add(ground);
 const outer=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000).rotateX(-Math.PI/2),plastic('#24743a'));outer.position.y=-.1;scene.add(outer);
 const dummy=new THREE.Object3D();
-// 8,100 raised studs in 36 chunks, so off-screen chunks are skipped
-const studs=new THREE.Group(),sg=new THREE.CylinderGeometry(1,1.06,.35,14),sm=new THREE.MeshPhongMaterial({color:'#3bb343',shininess:90,specular:'#777777'});
-sg.computeBoundingSphere();sg.boundingSphere.radius=45;
-for(let cx=0;cx<6;cx++)for(let cz=0;cz<6;cz++){const m=new THREE.InstancedMesh(sg,sm,225);m.position.set(-150+cx*60,.17,-150+cz*60);
-  for(let i=0;i<225;i++){dummy.position.set(-28+(i%15)*4,0,-28+(i/15|0)*4);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}m.receiveShadow=true;studs.add(m);}
+// Full stud grid at brick spacing, in 24x24 tiles so off-screen tiles are skipped
+const studs=new THREE.Group(),sg=STUD.clone();sg.computeBoundingSphere();sg.boundingSphere.radius=18;
+const tile=new THREE.InstancedMesh(sg,plastic('#35a83c'),576);
+for(let i=0;i<576;i++){dummy.position.set(i%24-11.5,0,(i/24|0)-11.5);dummy.updateMatrix();tile.setMatrixAt(i,dummy.matrix);}
+for(let i=0;i<225;i++){const m=new THREE.InstancedMesh(sg,tile.material,576);m.instanceMatrix=tile.instanceMatrix;m.position.set(-168+(i%15)*24,0,-168+(i/15|0)*24);m.receiveShadow=true;studs.add(m);}
 scene.add(studs);
 ['z','x'].forEach(a=>[-181,181].forEach(v=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a==='z'?364:2,3,a==='z'?2:364),plastic('#ffd21e'));m.position[a]=v;m.position.y=1.5;scene.add(m);}));
 const COLS=['#e3000b','#0055bf','#ffd21e','#ffffff','#ff7a00','#c040d0'].map(c=>new THREE.Color(c));
@@ -97,12 +115,15 @@ function label(t){const c=document.createElement('canvas');c.width=256;c.height=
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(8,2,1);return s;}
 function tower(color,name){
   const g=new THREE.Group(),m=new THREE.InstancedMesh(big,plastic(color),MAX);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;g.add(m);
-  const l=name?label(name):null;if(l)g.add(l);scene.add(g);return{g,m,l,h:0,drop:0};
+  const part=new THREE.InstancedMesh(unit,m.material,8);part.castShadow=true;part.frustumCulled=false;part.count=0;g.add(part);
+  const l=name?label(name):null;if(l)g.add(l);scene.add(g);return{g,m,part,l,h:0,c:0,fly:0,drop:0};
 }
-function stack(t,h){const n=Math.min(h,MAX);for(let i=0;i<n;i++){dummy.position.set(0,i*BH+(i===n-1?t.drop:0),0);dummy.updateMatrix();t.m.setMatrixAt(i,dummy.matrix);}t.m.count=n;t.m.instanceMatrix.needsUpdate=true;if(t.l)t.l.position.y=n*BH+2.5;}
-function drop(t){scene.remove(t.g);t.m.material.dispose();t.m.dispose();if(t.l){t.l.material.map.dispose();t.l.material.dispose();}}
+function stack(t,h){const n=Math.min(h,MAX);for(let i=0;i<n;i++){dummy.position.set(0,i*BH+(i===n-1?t.drop:0),0);dummy.updateMatrix();t.m.setMatrixAt(i,dummy.matrix);}t.m.count=n;
+  // Collected studs build the next layer, one eighth at a time
+  t.part.material=t.m.material;t.part.count=Math.max(0,t.c-t.fly);for(let i=0;i<t.part.count;i++){dummy.position.set((i>>1)-1.5,n*BH,(i&1)-.5);dummy.updateMatrix();t.part.setMatrixAt(i,dummy.matrix);}t.part.instanceMatrix.needsUpdate=true;t.m.instanceMatrix.needsUpdate=true;if(t.l)t.l.position.y=n*BH+2.5;}
+function drop(t){scene.remove(t.g);t.m.material.dispose();t.m.dispose();t.part.dispose();if(t.l){t.l.material.map.dispose();t.l.material.dispose();}}
 function clear(){players.forEach(drop);players.clear();pred=null;}
-const preview=tower(color);preview.h=1;stack(preview,1);
+const preview=tower(color);preview.g.userData.p=1;preview.h=1;stack(preview,1);
 
 // Original synthesised plastic clicks: a filtered noise snap plus a short thock
 let ac,noise,lastC=0;
@@ -136,7 +157,7 @@ function join(extra){
   $('play').disabled=true;$('play').textContent='Finding a server…';store.set('name',$('name').value);token=null;
   sock.emit('join',{name:$('name').value,color,...mode});
 }
-function menu(){playing=false;token=null;clear();$('hud').hidden=$('dead').hidden=$('set').hidden=true;$('menu').hidden=false;preview.g.visible=true;reset();check();}
+function menu(){playing=false;token=null;clear();$('hud').hidden=$('dead').hidden=$('set').hidden=true;$('menu').hidden=false;paused=false;$('pause').hidden=$('fr').hidden=true;preview.g.visible=true;reset();check();}
 function reset(){$('play').disabled=false;$('play').textContent='PLAY';}
 $('play').onclick=()=>join({});$('again').onclick=()=>join();$('name').onkeydown=e=>{if(e.key==='Enter')join({});};
 $('make').onclick=()=>join({create:{title:$('title').value,cap:+$('cap').value}});
@@ -144,35 +165,88 @@ $('joincode').onclick=()=>{const c=$('code').value.trim();if(c)join({code:c});};
 const panel=(a,b)=>{$(a).hidden=!$(a).hidden;$(b).hidden=true;snd('menu');};
 $('bc').onclick=()=>panel('pc','pj');$('bj').onclick=()=>panel('pj','pc');
 addEventListener('pagehide',()=>sock.emit('leave'));
-$('tl').onclick=e=>{if(e.target.id==='copy')navigator.clipboard.writeText(room.code).then(()=>toast('Code copied',true),()=>toast(room.code,true));};
+let friends={friends:[],incoming:[],outgoing:[],invites:[]},paused=false,inviting=false;
+let key=store.get('key');if(!key){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');store.set('key',key);}
+const auth=done=>sock.emit('auth',{key,name:$('name').value||store.get('name')},r=>{if(r.err)return toast(r.err,true);store.set('account','1');store.set('name',$('name').value);done&&done();});
+const btn=(a,n,t)=>`<button data-a="${a}" data-n="${n}">${t}</button>`, line=(t,b='')=>`<div class="row"><span>${t}</span>${b}</div>`;
+function drawFriends(){
+  const f=friends,sec=(t,l,empty)=>`<h3>${t}</h3>`+(l.join('')||line(empty));
+  const list=on=>f.friends.filter(x=>x.on===on).map(x=>line((on?'🟢 ':'⚪ ')+x.name,(on&&inviting&&playing?btn('invite',x.name,'Invite'):'')+btn('remove',x.name,'Remove')));
+  $('flist').innerHTML=sec('Game invites',f.invites.map(v=>line(`${v.from}: ${v.title} (${v.n}/${v.cap})`,btn('join',v.id,'Accept')+btn('no',v.id,'Decline'))),'No invites yet.')
+    +sec('Online',list(true),'No friends online.')+sec('Offline',list(false),'Nobody here.')
+    +sec('Incoming requests',f.incoming.map(n=>line(n,btn('accept',n,'Accept')+btn('decline',n,'Decline'))),'None.')
+    +sec('Sent requests',f.outgoing.map(n=>line(n,btn('cancel',n,'Cancel'))),'None.');
+  $('badge').textContent=f.invites.length+f.incoming.length||'';}
+sock.on('social',d=>{friends=d;drawFriends();});sock.on('notice',t=>{toast(t,true);snd('join');});
+const act=(a,n,done)=>sock.emit('friend',{act:a,name:n},r=>{if(r.err)toast(r.err,true);else done&&done(r);});
+$('search').onclick=()=>{$('found').innerHTML='';act('search',$('q').value.trim(),r=>$('found').innerHTML=line((r.on?'🟢 Online: ':'⚪ Offline: ')+r.name,r.friend?'':btn('add',r.name,'Add friend')));};
+$('fr').onclick=e=>{const {a,n}=e.target.dataset;if(!a)return;
+  if(a==='join'){$('fr').hidden=true;if(playing){sock.emit('leave');menu();}join({invite:n});}
+  else if(a==='no')sock.emit('noinvite',{id:n});
+  else if(a==='invite')sock.emit('invite',{name:n},r=>toast(r.err||'Invite sent to '+n,true));
+  else act(a,n,()=>{if(a==='add')$('found').innerHTML='';});};
+function setPause(v){paused=v;$('pause').hidden=!v;$('set').hidden=$('fr').hidden=true;for(const k in keys)keys[k]=0;sock.emit('input',[0,0]);snd('menu');}
+function open(id,inv){inviting=!!inv;$('pause').hidden=true;$('set').hidden=$('fr').hidden=true;
+  const show=()=>{$(id).hidden=false;if(id==='fr'){drawFriends();}snd('menu');};
+  if(id==='fr')auth(show);else show();if(id==='fr'&&paused&&!store.get('account'))$('pause').hidden=false;}
+function back(){$('set').hidden=$('fr').hidden=true;if(playing&&paused)$('pause').hidden=false;snd('menu');}
+$('bs').onclick=$('ps').onclick=()=>open('set');$('bf').onclick=$('bi').onclick=$('pf').onclick=()=>open('fr');$('pi').onclick=()=>open('fr',true);
+$('close').onclick=$('fclose').onclick=back;$('resume').onclick=()=>setPause(false);
 $('home').onclick=menu;$('exit').onclick=()=>{sock.emit('leave');menu();};
-$('gear').onclick=$('bs').onclick=()=>{$('set').hidden=!$('set').hidden;$('exit').hidden=!playing;snd('menu');};$('close').onclick=()=>{$('set').hidden=true;snd('menu');};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
+$('copy').onclick=()=>navigator.clipboard.writeText(room.code).then(()=>toast('Code copied',true),()=>toast(room.code,true));
+addEventListener('keydown',e=>{if(e.code!=='Escape')return;if(!$('set').hidden||!$('fr').hidden)back();else if(playing)setPause(!paused);});
+const tab=n=>{for(const b of $('tabs').children)b.className=b.dataset.t===n?'on':'';for(const p of $('panes').children)p.hidden=p.dataset.p!==n;};
+$('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);tab('General');
 $('showlb').onchange=e=>$('lb').hidden=!e.target.checked;
-$('quality').onchange=e=>{const q=+e.target.value;R.setPixelRatio(Math.min(devicePixelRatio,[.75,1,1.5,2][q]));sun.castShadow=q>0;studs.visible=q>0;
-  sun.shadow.mapSize.setScalar([512,1024,2048,4096][q]);sun.shadow.map?.dispose();sun.shadow.map=null;size();};
-// Save settings between visits
-let saved={};try{saved=JSON.parse(store.get('settings'))||{};}catch{}
-for(const el of $('set').querySelectorAll('input,select')){const key=el.type==='checkbox'?'checked':'value';if(el.id in saved){el[key]=saved[el.id];el.dispatchEvent(new Event('change'));}
-  el.addEventListener('change',()=>{saved[el.id]=el[key];store.set('settings',JSON.stringify(saved));});}
-let ping=0;setInterval(()=>{const t=performance.now();if(sock.connected)sock.emit('ping2',()=>ping=Math.round(performance.now()-t));},2000);
 
-sock.on('connect',()=>{check();if(playing&&token)sock.emit('join',{name:store.get('name'),color,token,...mode});});
+let composer=null;
+function apply(){
+  R.setPixelRatio(Math.min(devicePixelRatio,G.ratio)*(G.aaq===2?1.4:1));R.setSize(innerWidth,innerHeight);
+  R.toneMapping=G.rtx?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;R.toneMappingExposure=1.15;
+  sun.castShadow=G.shq>0;sun.shadow.mapSize.setScalar([512,1024,2048,4096][G.shq]);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.bias=-.0004;sun.shadow.radius=G.rtx?3:1;
+  sun.intensity=G.rtx?1.1:.7;studs.visible=G.ratio>=1;
+  const made=new Map();scene.traverse(o=>{const m=o.material;if(!m)return;if(m.userData.plastic){if(!made.has(m)){made.set(m,plastic(m.color));m.dispose();}o.material=made.get(m);}else m.needsUpdate=true;});
+  composer?.passes.forEach(p=>p.dispose?.());composer?.renderTarget1.dispose();composer?.renderTarget2.dispose();composer=null;
+  if(!G.ao&&!G.fx&&G.aaq!==1)return;
+  try{const c=new THREE.EffectComposer(R),w=innerWidth,H=innerHeight,pr=R.getPixelRatio();
+    if(G.ao&&R.capabilities.isWebGL2){const a=new THREE.SSAOPass(scene,cam,w*pr,H*pr);a.kernelRadius=1.5;a.minDistance=.00002;a.maxDistance=.004;c.addPass(a);}else c.addPass(new THREE.RenderPass(scene,cam));
+    if(G.fx)c.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w,H),G.rtx?.3:.2,.4,.9));
+    if(G.aaq){const f=new THREE.ShaderPass(THREE.FXAAShader);f.uniforms.resolution.value.set(1/(w*pr),1/(H*pr));c.addPass(f);}
+    c.setSize(w,H);composer=c;}catch(e){console.warn(e);toast('Some effects are not supported on this device.',true);}
+}
+onresize=()=>{size();apply();};
+// ratio, shadows, reflections, anti-aliasing, occlusion, effects
+const PRESETS=[[.75,0,0,0,0,0],[1,1,0,1,0,0],[1.25,2,1,1,0,0],[1.5,3,1,1,1,1],[1.5,3,2,1,1,1]];
+let saved={};try{saved=JSON.parse(store.get('settings2'))||{};}catch{}
+const prop=el=>el.type==='checkbox'?'checked':'value';
+const inputs=[...$('set').querySelectorAll('input,select')];
+const persist=()=>{for(const el of inputs)saved[el.id]=el[prop(el)];store.set('settings2',JSON.stringify(saved));};
+function read(){Object.assign(G,{ratio:PRESETS[$('quality').value][0],shq:+$('shq').value,rfq:+$('rfq').value,aaq:+$('aaq').value,ao:$('aoq').checked,fx:+$('fxq').value,rtx:$('rtx').checked});apply();}
+function preset(q){const p=PRESETS[q];$('quality').value=q;$('shq').value=p[1];$('rfq').value=p[2];$('aaq').value=p[3];$('aoq').checked=!!p[4];$('fxq').value=p[5];$('rtx').checked=q===4;}
+for(const el of inputs){if(el.id in saved)el[prop(el)]=saved[el.id];el.addEventListener('change',()=>{if(el.id==='quality')preset(+el.value);if(el.id==='rtx')preset(el.checked?4:2);if(['quality','rtx','shq','rfq','aaq','aoq','fxq'].includes(el.id))read();persist();});}
+$('lb').hidden=!$('showlb').checked;read();
+let ping=0;setInterval(()=>{const t=performance.now();if(sock.connected)sock.emit('ping2',()=>ping=Math.round(performance.now()-t));},2000);
+// Quiet generated music
+let note=0;setInterval(()=>{const v=$('vol').value*$('vm').value*.12;if(!ac||!v)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=[262,330,392,440,523,392,330,294][note++%8];g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start();o.stop(t+1);},600);
+const flights=[];
+sock.on('connect',()=>{if(store.get('account'))auth();check();if(playing&&token)sock.emit('join',{name:store.get('name'),color,token,...mode});});
 sock.on('disconnect',()=>{if(playing)toast('Connection lost. Reconnecting…');$('stats').textContent='Connecting…';reset();});
 sock.on('stats',s=>{$('stats').textContent=`${s.online} players online, ${s.servers} active servers`;s.n=s.online;window.online=s.online;});
 sock.on('refused',t=>{if(playing)menu();reset();toast(t,true);});
-sock.on('joined',m=>{clear();playing=true;room=m;if(m.code)mode={code:m.code};snd('join');myId=m.id;token=m.token;half=m.half;foods=m.food;
+sock.on('joined',m=>{clear();playing=true;paused=false;$('pause').hidden=$('set').hidden=$('fr').hidden=true;$('pcode').hidden=!m.code;$('pcode').querySelector('b').textContent=m.code||'';room=m;mode={};if(m.code)mode={code:m.code};snd('join');myId=m.id;token=m.token;half=m.half;foods=m.food;
   $('menu').hidden=$('dead').hidden=true;$('hud').hidden=false;preview.g.visible=false;reset();document.activeElement.blur();
-  $('tl').dataset.s=m.code?`${m.title}<br>Code: <b>${m.code}</b> <button id="copy">Copy</button>`:`Server ${m.room}, ${m.region}`;toast('Joined server '+m.room);});
-sock.on('food',(i,f)=>{if(!playing)return;const o=foods[i];if(o&&!f&&pred&&Math.hypot(o[0]-pred.x,o[1]-pred.z)<5)snd(o[3]?'rare':'collect');foods[i]=f;});
+  });
+sock.on('food',(i,f,pid,isRare)=>{if(!playing)return;const o=foods[i];foods[i]=f;const p=players.get(pid);if(f||!o||!p)return;
+  const n=isRare?2:1,m=new THREE.Mesh(isRare?rare.geometry:unit,plastic(COLS[o[2]]));scene.add(m);p.fly+=n;
+  flights.push({m,p,n,t:0,T:isRare?.6:.4,from:new THREE.Vector3(o[0],0,o[1])});});
 sock.on('state',list=>{
   if(!playing)return;const seen=new Set();
   for(const [id,name,col,x,z,vx,vz,h,c] of list){
     seen.add(id);let p=players.get(id);
     if(!p){p=tower(col,name);p.g.position.set(x,0,z);players.set(id,p);}
-    if(p.h&&h>p.h){p.drop=6;if(id===myId){toast('Your tower grew!');snd('upgrade');}}
+    if(p.h&&h>p.h)p.drop=6;
     Object.assign(p,{id,name,x,z,vx,vz,h,c});stack(p,h);
-    if(id===myId){if(!pred)pred={x,z,vx,vz};$('me').textContent=name;$('count').textContent=`Height ${h}. BRICKS: ${c} / 8. ${speedOf(h)>23?'Very fast':speedOf(h)>20?'Fast':speedOf(h)>17?'Medium':speedOf(h)>15?'Heavy':'Very heavy'}`;$('fill').style.width=c*12.5+'%';}
+    if(id===myId){if(!pred)pred={x,z,vx,vz};$('height').textContent=h;$('count').textContent=`Bricks ${c} / 8`;$('fill').style.width=c*12.5+'%';}
   }
   players.forEach((p,id)=>{if(!seen.has(id)){drop(p);players.delete(id);}});
   const top=[...players.values()].sort((a,b)=>b.h-a.h),rank=top.findIndex(p=>p.id===myId),show=top.slice(0,10);if(rank>9)show.push(top[rank]);
@@ -181,20 +255,20 @@ sock.on('state',list=>{
 const bits=[],cube=new THREE.BoxGeometry(1,.8,1);
 sock.on('eaten',(a,b,aid,x,z,col)=>{
   if(aid===myId){toast('You ate '+b+'!');snd('out');}else toast(a+' ate '+b);
-  for(let i=0;i<14;i++){const m=new THREE.Mesh(cube,plastic(col));m.position.set(x,1,z);scene.add(m);bits.push({m,v:new THREE.Vector3(Math.random()*16-8,Math.random()*14+5,Math.random()*16-8),t:1.2});}
+  for(let i=0;i<($('fxq').value>0?28:10);i++){const m=new THREE.Mesh(cube,plastic(col));m.position.set(x,1,z);scene.add(m);bits.push({m,v:new THREE.Vector3(Math.random()*16-8,Math.random()*14+5,Math.random()*16-8),t:1.2});}
 });
-sock.on('dead',d=>{playing=false;token=null;shake=1;snd('out');$('hud').hidden=$('set').hidden=true;
+sock.on('dead',d=>{playing=false;token=null;shake=1;snd('out');paused=false;$('hud').hidden=$('set').hidden=$('pause').hidden=$('fr').hidden=true;
   $('by').textContent=d.by+' ate you';$('res').textContent=`Bricks collected: ${d.got}. Players eaten: ${d.kills}. Final height: ${d.h}.`;
   setTimeout(()=>$('dead').hidden=false,700);});
 
 const keys={};onkeydown=e=>{if(playing){keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault();}};onkeyup=e=>keys[e.code]=0;onblur=()=>{for(const k in keys)keys[k]=0;};
-function input(){let x=(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0),z=(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0);const l=Math.hypot(x,z)||1;return[x/l,z/l];}
+function input(){if(paused)return[0,0];const A=$('arrows').checked;let x=(keys.KeyD||(A&&keys.ArrowRight)||0)-(keys.KeyA||(A&&keys.ArrowLeft)||0),z=(keys.KeyS||(A&&keys.ArrowDown)||0)-(keys.KeyW||(A&&keys.ArrowUp)||0);const l=Math.hypot(x,z)||1;return[x/l,z/l];}
 setInterval(()=>{if(playing)sock.emit('input',input());},33);
 
 const look=new THREE.Vector3(),want=new THREE.Vector3();let last=performance.now(),frames=0,ft=0,fps=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
-  frames++;if((ft+=dt)>.5){fps=Math.round(frames/ft);frames=ft=0;if(playing)$('tl').innerHTML=`<b>BRICK.IO</b><br>${$('tl').dataset.s}<br>${players.size} here, ${window.online||players.size} online${$('showfps').checked?'<br>'+fps+' FPS':''}${$('showping').checked?'<br>'+ping+' ms ping':''}`;}
+  frames++;if((ft+=dt)>.5){fps=Math.round(frames/ft);frames=ft=0;$('perf').textContent=[$('showfps').checked&&fps+' FPS',$('showping').checked&&ping+' ms',$('showstats').checked&&R.info.render.calls+' draws, '+R.info.render.triangles+' triangles'].filter(Boolean).join('\n');R.info.autoReset=false;}
   const me=players.get(myId);
   players.forEach(p=>{
     if(p===me&&pred){
@@ -205,16 +279,19 @@ function frame(now){
       pred.x=Math.max(2-half,Math.min(half-2,pred.x));pred.z=Math.max(1-half,Math.min(half-1,pred.z));
       p.g.position.set(pred.x,0,pred.z);
     }else p.g.position.lerp(want.set(p.x,0,p.z),Math.min(1,dt*12));
-    if(p.drop>0){p.drop=Math.max(0,p.drop-dt*25);stack(p,p.h);}
+    if(p.drop>0){p.drop=Math.max(0,p.drop-dt*25);stack(p,p.h);if(!p.drop&&p===me)snd('upgrade');}
     if(p.l)p.l.visible=$('shownames').checked;
   });
   let rn=0;for(let i=0;i<1369;i++){let f=foods[i];if(f&&f[3]&&rn<200){dummy.position.set(f[0],.3+Math.sin(t*4+i)*.2,f[1]);dummy.rotation.y=t*2+i;dummy.updateMatrix();rare.setMatrixAt(rn,dummy.matrix);rare.setColorAt(rn,COLS[f[2]]);dummy.position.y=.5;dummy.updateMatrix();halo.setMatrixAt(rn++,dummy.matrix);f=null;}dummy.position.set(f?f[0]:0,f?.15+Math.sin(t*3+i)*.1:-20,f?f[1]:0);dummy.rotation.y=t+i;dummy.updateMatrix();small.setMatrixAt(i,dummy.matrix);if(f)small.setColorAt(i,COLS[f[2]]);}
   rare.count=halo.count=rn;rare.instanceMatrix.needsUpdate=halo.instanceMatrix.needsUpdate=rare.instanceColor.needsUpdate=true;
   dummy.rotation.y=0;small.instanceMatrix.needsUpdate=true;small.instanceColor.needsUpdate=true;
   for(let i=bits.length;i--;){const b=bits[i];b.v.y-=30*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*6;if((b.t-=dt)<0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1);}}
-  const k=1-Math.exp(-dt*6);
+  for(let i=flights.length;i--;){const f=flights[i],u=Math.min(1,(f.t+=dt)/f.T),g=f.p.g.position;
+    f.m.position.set(g.x,Math.min(f.p.h,MAX)*BH,g.z).sub(f.from).multiplyScalar(u*u).add(f.from);f.m.position.y+=Math.sin(u*Math.PI)*(f.n*3);f.m.rotation.y=(1-u)*6;
+    if(u===1){scene.remove(f.m);f.m.material.dispose();flights.splice(i,1);f.p.fly-=f.n;if(players.get(f.p.id)===f.p){stack(f.p,f.p.h);if(f.p===me)snd(f.n>1?'rare':'collect');}}}
+  const k=1-Math.exp(-dt*$('sens').value);
   if(me){
-    const h=Math.min(me.h,MAX)*BH,d=(24+h*1.4)*$('zoom').value;cam.clearViewOffset();
+    const h=Math.min(me.h,MAX)*BH,d=(24+($('follow').checked?h*1.4:12))*$('zoom').value;cam.clearViewOffset();
     look.lerp(want.set(me.g.position.x,h*.5,me.g.position.z),k);
     cam.position.lerp(want.set(look.x,h*.5+d,look.z+d*.75),k);
     scene.fog.near=d*2.5;scene.fog.far=d*6;
@@ -224,7 +301,7 @@ function frame(now){
   }
   if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake;}
   cam.lookAt(look);sun.position.set(look.x+30,look.y+70,look.z+20);sun.target.position.copy(look);
-  R.render(scene,cam);
+  R.info.reset();composer?composer.render():R.render(scene,cam);
 }
 requestAnimationFrame(frame);
 </script></body></html>

@@ -28,11 +28,72 @@ function welcome(p){
   p.socket.data.p=p; p.socket.join('r'+p.room.id);
   p.socket.emit('joined',{id:p.id,token:p.token,room:p.room.id,region:REGION,code:p.room.code,title:p.room.title,half:HALF,food:p.room.food});
 }
+// Accounts and friendships: Postgres when DATABASE_URL is set, otherwise data.json
+let db={}, pool=null, timer=null; const invites=new Map(), FILE=path.join(__dirname,'data.json');
+const sha=k=>crypto.createHash('sha256').update(k).digest('hex');
+async function load(){
+  if(process.env.DATABASE_URL){const {Pool}=require('pg');pool=new Pool({connectionString:process.env.DATABASE_URL});
+    await pool.query('create table if not exists brick(id int primary key,data jsonb)');
+    const r=await pool.query('select data from brick where id=1');if(r.rows[0])db=r.rows[0].data;
+  }else if(fs.existsSync(FILE))db=JSON.parse(fs.readFileSync(FILE));
+}
+async function flush(){timer=null;try{
+  if(pool)await pool.query('insert into brick values(1,$1) on conflict(id) do update set data=$1',[JSON.stringify(db)]);
+  else fs.writeFileSync(FILE,JSON.stringify(db));}catch(e){console.error('Save failed',e.message);save();}}
+const save=()=>{timer=timer||setTimeout(flush,500);};
+process.on('SIGTERM',()=>flush().then(()=>process.exit()));
+const owner=n=>Object.keys(db).find(i=>db[i].name.toLowerCase()===String(n).toLowerCase());
+const online=i=>io.sockets.adapter.rooms.has('u'+i);
+function push(i){const a=db[i];if(!a||!online(i))return;
+  const inv=[];for(const [id,v] of invites){const r=rooms.get(v.room);if(v.exp<Date.now()||!r)invites.delete(id);else if(v.to===i&&db[v.from])inv.push({id,from:db[v.from].name,title:r.title||'Public server '+r.id,n:r.players.size,cap:r.cap});}
+  io.to('u'+i).emit('social',{friends:a.friends.map(f=>({name:db[f].name,on:online(f)})),incoming:a.in.map(f=>db[f].name),outgoing:Object.values(db).filter(o=>o.in.includes(i)).map(o=>o.name),invites:inv});}
+const without=(l,v)=>l.filter(x=>x!==v);
+function social(s){
+  const on=(ev,fn)=>s.on(ev,(m,cb)=>{try{const r=fn(m||{});if(typeof cb==='function')cb(r||{});}catch(e){console.error(e);}});
+  let hits=[];const limited=()=>{const n=Date.now();hits=hits.filter(t=>n-t<10000);return hits.push(n)>12;};
+  on('auth',({key,name})=>{
+    if(typeof key!=='string'||key.length<30||!NAME.test(name))return{err:'Enter a username of 3 to 16 characters first.'};
+    const i=sha(key).slice(0,24), o=owner(name), live=names.get(name.toLowerCase());
+    if((o&&o!==i)||(!o&&live&&live.socket!==s&&s.data.acc!==i))return{err:'That username belongs to someone else.'};
+    if(!db[i]&&limited())return{err:'Slow down.'};
+    db[i]=db[i]||{friends:[],in:[]};db[i].name=name;s.data.acc=i;s.join('u'+i);save();push(i);db[i].friends.forEach(push);
+  });
+  on('friend',({act,name})=>{
+    const me=s.data.acc;if(!me)return{err:'Open Friends to set up your profile first.'};
+    if((act==='search'||act==='add')&&limited())return{err:'Too many requests. Wait a few seconds.'};
+    const o=owner(name);if(!o||o===me)return{err:'No other player has claimed that name.'};
+    const a=db[me],b=db[o];
+    if(act==='search')return{name:b.name,on:online(o),friend:a.friends.includes(o)};
+    if(act==='add'){
+      if(a.friends.includes(o)||b.in.includes(me))return{err:'Already friends or requested.'};
+      if(a.in.includes(o))return{err:'They already sent you a request. Accept it below.'};
+      if(b.in.length>=50)return{err:'Their request list is full.'};
+      b.in.push(me);io.to('u'+o).emit('notice',a.name+' sent you a friend request');
+    }else if(act==='accept'){if(!a.in.includes(o))return;a.in=without(a.in,o);a.friends.push(o);b.friends.push(me);io.to('u'+o).emit('notice',a.name+' accepted your request');}
+    else if(act==='decline')a.in=without(a.in,o);
+    else if(act==='cancel')b.in=without(b.in,me);
+    else if(act==='remove'){a.friends=without(a.friends,o);b.friends=without(b.friends,me);}
+    else return;
+    save();push(me);push(o);
+  });
+  on('invite',({name})=>{
+    const me=s.data.acc,p=s.data.p,o=owner(name);
+    if(!me||!p)return{err:'Open Friends to set up your profile first.'};
+    if(!o||!db[me].friends.includes(o)||!online(o))return{err:'That friend is not online.'};
+    if(p.room.players.size>=p.room.cap)return{err:'This server is full.'};
+    if([...invites.values()].some(v=>v.from===me&&v.to===o&&v.room===p.room.id&&v.exp>Date.now()))return{err:'Already invited.'};
+    invites.set(crypto.randomUUID(),{from:me,to:o,room:p.room.id,exp:Date.now()+120000});io.to('u'+o).emit('notice',db[me].name+' invited you to play');push(o);
+  });
+  on('noinvite',({id})=>{if(invites.get(id)?.to===s.data.acc){invites.delete(id);push(s.data.acc);}});
+  s.on('disconnect',()=>{const i=s.data.acc;if(i&&db[i])setTimeout(()=>db[i].friends.forEach(push),100);});
+}
+setInterval(()=>{for(const [id,v] of invites)if(v.exp<Date.now()){invites.delete(id);push(v.to);}},5000);
 io.on('connection',s=>{
-  s.on('check',(n,cb)=>{if(typeof cb==='function')cb(NAME.test(n)&&!names.has(String(n).toLowerCase()));});
+  social(s);
+  s.on('check',(n,cb)=>{if(typeof cb==='function')cb(NAME.test(n)&&!names.has(String(n).toLowerCase())&&(!owner(n)||owner(n)===s.data.acc));});
   s.on('join',m=>{
     if(s.data.p)return;
-    const {name,color,token,code,create}=m||{};
+    const {name,color,token,code,create,invite}=m||{};
     if(!NAME.test(name))return s.emit('refused','Use 3 to 16 letters, numbers or underscores.');
     const key=name.toLowerCase(), old=names.get(key);
     if(old){
@@ -41,8 +102,14 @@ io.on('connection',s=>{
         old.socket=s;old.gone=0;return welcome(old);}
       return s.emit('refused','That username is taken.');
     }
+    const o=owner(name);if(o&&o!==s.data.acc)return s.emit('refused','That username belongs to someone else.');
     let room;
-    if(create){
+    if(invite){
+      const v=invites.get(invite);room=v&&v.to===s.data.acc&&v.exp>Date.now()&&rooms.get(v.room);
+      if(!room)return s.emit('refused','That invitation has expired.');
+      if(room.players.size>=room.cap)return s.emit('refused','That server is full.');
+      invites.delete(invite);push(s.data.acc);
+    }else if(create){
       room=makeRoom({code:newCode(),title:String(create.title||'').replace(/[^\w ]/g,'').slice(0,24)||name+' server',cap:Math.max(2,Math.min(CAP,create.cap|0||CAP))});
     }else if(code){
       const now=Date.now();s.data.tries=(s.data.tries||[]).filter(t=>now-t<30000);
@@ -74,7 +141,7 @@ function step(r,dt,now){
     for(let i=0;i<FOOD;i++){
       const f=r.food[i];
       if(f&&Math.abs(f[0]-p.x)<2.5&&Math.abs(f[1]-p.z)<1.5){
-        r.food[i]=null; r.due.push([now+3000,i]); io.to('r'+r.id).emit('food',i,null);
+        r.food[i]=null; r.due.push([now+3000,i]); io.to('r'+r.id).emit('food',i,null,p.id,f[3]);
         const v=f[3]?2:1;p.got+=v;p.c+=v;if(p.c>=8){p.c-=8;p.h++;}
       }
     }
@@ -101,4 +168,4 @@ setInterval(()=>{
   }
   if(n%30===0)io.emit('stats',{online:names.size,servers:rooms.size});
 },1000/30);
-web.listen(PORT,()=>console.log('Brick.io on http://localhost:'+PORT));
+load().then(()=>web.listen(PORT,()=>console.log('Brick.io on http://localhost:'+PORT))).catch(e=>{console.error('Database error',e.message);process.exit(1);});
