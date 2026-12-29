@@ -149,11 +149,10 @@ function step(r,dt,now){
     const speed=11+15/(1+Math.pow((p.h-1)/14,1.3)), k=Math.min(1,dt*10);
     p.vx+=(p.ix*speed-p.vx)*k; p.vz+=(p.iz*speed-p.vz)*k;
     p.x=Math.max(4-HALF,Math.min(HALF-4,p.x+p.vx*dt)); p.z=Math.max(4-HALF,Math.min(HALF-4,p.z+p.vz*dt));
-    if(Math.hypot(p.vx,p.vz)>1){const d=Math.atan2(-p.vz,p.vx)-p.a;p.a+=Math.atan2(Math.sin(d),Math.cos(d))*k;}
-    const at=pieces(p);
+        const at=pieces(p);
     for(let i=0;i<FOOD;i++){
       const f=r.food[i];
-      if(f&&at.some(([x,z])=>Math.hypot(f[0]-x,f[1]-z)<2.3)){
+      if(f&&at.some(([x,z])=>Math.abs(f[0]-x)<2.5&&Math.abs(f[1]-z)<1.5)){
         r.food[i]=null; r.due.push([now+3000,i]); io.to('r'+r.id).emit('food',i,null,p.id,f[3]);
         const v=f[3]?2:1;p.got+=v;p.c+=v;if(p.c>=8){p.c-=8;p.h++;}
       }
@@ -162,7 +161,7 @@ function step(r,dt,now){
   const alive=[...r.players.values()].sort((a,b)=>b.h-a.h);
   for(const a of alive) for(const b of alive){
     if(!r.players.has(a.id)||!r.players.has(b.id)||a.h<=b.h||a.safe>now||b.safe>now)continue;
-    if(pieces(a).some(([x,z])=>pieces(b).some(([u,v])=>Math.hypot(x-u,z-v)<3.2))){
+    if(pieces(a).some(([x,z])=>pieces(b).some(([u,v])=>Math.abs(x-u)<4&&Math.abs(z-v)<2))){
       a.h+=b.h;a.kills++;
       if(b.acc){const w=acct(b.acc);w.coins=(w.coins||0)+b.h;save();}
       if(b.socket)b.socket.emit('dead',{by:a.name,got:b.got,kills:b.kills,h:b.h,earned:b.acc?b.h:0,...wallet(b.acc)});

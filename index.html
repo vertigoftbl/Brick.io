@@ -131,7 +131,7 @@ for(let i=0;i<200;i++)rare.setColorAt(i,COLS[0]);rare.frustumCulled=halo.frustum
 
 const players=new Map();
 function label(t){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='900 34px Rubik,sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeText(t,128,44);g.fillStyle='#fff';g.fillText(t,128,44);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(8,2,1);return s;}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,depthWrite:false,alphaTest:.1}));s.scale.set(8,2,1);return s;}
 function tower(color,name){
   const g=new THREE.Group(),m=new THREE.InstancedMesh(big,plastic(color),MAX);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;g.add(m);
   const part=new THREE.InstancedMesh(unit,m.material,8);part.castShadow=true;part.frustumCulled=false;part.count=0;g.add(part);
@@ -228,7 +228,7 @@ function apply(){
   composer?.passes.forEach(p=>p.dispose?.());composer?.renderTarget1.dispose();composer?.renderTarget2.dispose();composer=null;
   if(!G.ao&&!G.fx&&G.aaq!==1)return;
   try{const c=new THREE.EffectComposer(R),w=innerWidth,H=innerHeight,pr=R.getPixelRatio();
-    if(G.ao&&R.capabilities.isWebGL2){const a=new THREE.SSAOPass(scene,cam,w*pr,H*pr);a.kernelRadius=1.5;a.minDistance=.00002;a.maxDistance=.004;c.addPass(a);}else c.addPass(new THREE.RenderPass(scene,cam));
+    if(G.ao&&R.capabilities.isWebGL2){const a=new THREE.SSAOPass(scene,cam,w*pr,H*pr);a.kernelRadius=1.5;const hide=a.overrideVisibility.bind(a);a.overrideVisibility=()=>{hide();scene.traverse(o=>{if(o.isSprite||o===halo)o.visible=false;});};a.minDistance=.00002;a.maxDistance=.004;c.addPass(a);}else c.addPass(new THREE.RenderPass(scene,cam));
     if(G.fx)c.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w,H),G.rtx?.3:.2,.4,.9));
     if(G.aaq){const f=new THREE.ShaderPass(THREE.FXAAShader);f.uniforms.resolution.value.set(1/(w*pr),1/(H*pr));c.addPass(f);}
     c.setSize(w,H);composer=c;}catch(e){console.warn(e);toast('Some effects are not supported on this device.',true);}
@@ -309,7 +309,7 @@ sock.on('dead',d=>{playing=false;token=null;shake=1;snd('out');paused=false;$('h
 const keys={};onkeydown=e=>{if(playing){keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault();}};onkeyup=e=>keys[e.code]=0;onblur=()=>{for(const k in keys)keys[k]=0;};
 function input(){const me=players.get(myId);if(paused||!me)return[0,0];
   ray.setFromCamera(mouse,cam);if(!ray.ray.intersectPlane(floor,aim))return[0,0];
-  const x=aim.x-me.g.position.x,z=aim.z-me.g.position.z,d=Math.hypot(x,z);return d<1?[0,0]:[x/d,z/d];}
+  const x=aim.x-me.g.position.x,z=aim.z-me.g.position.z,d=Math.hypot(x,z);return d<(me.split?5:3.5)?[0,0]:[x/d,z/d];}
 setInterval(()=>{if(playing)sock.emit('input',input());},33);
 const look=new THREE.Vector3(),want=new THREE.Vector3();let last=performance.now(),frames=0,ft=0,fps=0;
 function frame(now){
