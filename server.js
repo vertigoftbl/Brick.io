@@ -4,6 +4,7 @@ const CAP=+process.env.CAPACITY||50, PORT=+process.env.PORT||3000, REGION=proces
 const HALF=180, GRID=37, FOOD=GRID*GRID, RARE=+process.env.RARE||45, crypto=require('crypto'), NAME=/^[A-Za-z0-9_]{3,16}$/;
 const web=http.createServer((q,r)=>{
   const u=q.url.split('?')[0];
+  if(u==='/config.js'){r.writeHead(200,{'content-type':'text/javascript'});return r.end(fs.readFileSync(path.join(__dirname,'config.js')));}
   if(u!=='/'&&u!=='/index.html'){r.writeHead(404);return r.end();}
   fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{r.writeHead(e?500:200,{'content-type':'text/html; charset=utf-8'});r.end(d||'');});
 });
@@ -42,7 +43,11 @@ async function flush(){timer=null;try{
   else fs.writeFileSync(FILE,JSON.stringify(db));}catch(e){console.error('Save failed',e.message);save();}}
 const save=()=>{timer=timer||setTimeout(flush,500);};
 process.on('SIGTERM',()=>flush().then(()=>process.exit()));
-const owner=n=>Object.keys(db).find(i=>db[i].name.toLowerCase()===String(n).toLowerCase());
+const owner=n=>Object.keys(db).find(i=>db[i].name?.toLowerCase()===String(n).toLowerCase());
+const CONFIG=require('./config.js'), acct=i=>db[i]=db[i]||{friends:[],in:[]};
+const wallet=i=>({coins:db[i]?.coins||0,owned:db[i]?.owned||[],skin:db[i]?.skin||''});
+// The two halves of a split tower sit either side of the player's heading
+const pieces=p=>p.split?[-2.2,2.2].map(o=>[p.x+Math.sin(p.a)*o,p.z+Math.cos(p.a)*o]):[[p.x,p.z]];
 const online=i=>io.sockets.adapter.rooms.has('u'+i);
 function push(i){const a=db[i];if(!a||!online(i))return;
   const inv=[];for(const [id,v] of invites){const r=rooms.get(v.room);if(v.exp<Date.now()||!r)invites.delete(id);else if(v.to===i&&db[v.from])inv.push({id,from:db[v.from].name,title:r.title||'Public server '+r.id,n:r.players.size,cap:r.cap});}
@@ -51,6 +56,12 @@ const without=(l,v)=>l.filter(x=>x!==v);
 function social(s){
   const on=(ev,fn)=>s.on(ev,(m,cb)=>{try{const r=fn(m||{});if(typeof cb==='function')cb(r||{});}catch(e){console.error(e);}});
   let hits=[];const limited=()=>{const n=Date.now();hits=hits.filter(t=>n-t<10000);return hits.push(n)>12;};
+  on('wallet',({key})=>{if(typeof key!=='string'||key.length<30)return;const i=sha(key).slice(0,24);s.data.acc=i;s.join('u'+i);return wallet(i);});
+  on('shop',({act,id})=>{const i=s.data.acc;if(!i)return{err:'Not signed in yet.'};const a=acct(i),k=CONFIG.skins.hasOwnProperty(id)?CONFIG.skins[id]:null;a.owned=a.owned||[];
+    if(act==='buy'){if(!k||a.owned.includes(id))return{err:'You cannot buy that.'};if((a.coins||0)<k[1])return{err:'Not enough coins.'};a.coins-=k[1];a.owned.push(id);a.skin=id;}
+    else if(act==='equip'&&(id===''||a.owned.includes(id)))a.skin=id;else return{err:'You do not own that skin.'};
+    save();return wallet(i);});
+  on('split',()=>{const p=s.data.p,n=Date.now();if(!p)return;if(p.split)p.split=false;else if(p.h>1&&n>=p.cd){p.split=true;p.cd=n+60000;}});
   on('auth',({key,name})=>{
     if(typeof key!=='string'||key.length<30||!NAME.test(name))return{err:'Enter a username of 3 to 16 characters first.'};
     const i=sha(key).slice(0,24), o=owner(name), live=names.get(name.toLowerCase());
@@ -59,11 +70,11 @@ function social(s){
     db[i]=db[i]||{friends:[],in:[]};db[i].name=name;s.data.acc=i;s.join('u'+i);save();push(i);db[i].friends.forEach(push);
   });
   on('friend',({act,name})=>{
-    const me=s.data.acc;if(!me)return{err:'Open Friends to set up your profile first.'};
+    const me=s.data.acc;if(!db[me]?.name)return{err:'Open Friends to set up your profile first.'};
     if((act==='search'||act==='add')&&limited())return{err:'Too many requests. Wait a few seconds.'};
     const o=owner(name);if(!o||o===me)return{err:'No other player has claimed that name.'};
     const a=db[me],b=db[o];
-    if(act==='search')return{name:b.name,on:online(o),friend:a.friends.includes(o)};
+    if(act==='search')return{name:b.name,on:online(o),friend:a.friends.includes(o),pending:b.in.includes(me)};
     if(act==='add'){
       if(a.friends.includes(o)||b.in.includes(me))return{err:'Already friends or requested.'};
       if(a.in.includes(o))return{err:'They already sent you a request. Accept it below.'};
@@ -78,7 +89,7 @@ function social(s){
   });
   on('invite',({name})=>{
     const me=s.data.acc,p=s.data.p,o=owner(name);
-    if(!me||!p)return{err:'Open Friends to set up your profile first.'};
+    if(!db[me]?.name||!p)return{err:'Open Friends to set up your profile first.'};
     if(!o||!db[me].friends.includes(o)||!online(o))return{err:'That friend is not online.'};
     if(p.room.players.size>=p.room.cap)return{err:'This server is full.'};
     if([...invites.values()].some(v=>v.from===me&&v.to===o&&v.room===p.room.id&&v.exp>Date.now()))return{err:'Already invited.'};
@@ -119,7 +130,7 @@ io.on('connection',s=>{
       if(room.players.size>=room.cap)return s.emit('refused','That server is full.');
     }else room=findRoom();
     const p={id:require('crypto').randomUUID().slice(0,8),token:require('crypto').randomUUID(),socket:s,name,key,
-      color:/^#[0-9a-f]{6}$/i.test(color)?color:'#e3000b',room,x:rnd(),z:rnd(),vx:0,vz:0,ix:0,iz:0,h:1,c:0,got:0,kills:0,safe:Date.now()+3000,gone:0};
+      color:/^#[0-9a-f]{6}$/i.test(color)?color:'#e3000b',room,x:rnd(),z:rnd(),vx:0,vz:0,a:0,split:false,cd:0,acc:s.data.acc,skin:db[s.data.acc]?.skin||'',ix:0,iz:0,h:1,c:0,got:0,kills:0,safe:Date.now()+3000,gone:0};
     p.room.players.set(p.id,p); names.set(key,p); welcome(p);
   });
   s.on('input',m=>{
@@ -137,10 +148,12 @@ function step(r,dt,now){
     if(p.gone&&now-p.gone>10000){remove(p);continue;}
     const speed=11+15/(1+Math.pow((p.h-1)/14,1.3)), k=Math.min(1,dt*10);
     p.vx+=(p.ix*speed-p.vx)*k; p.vz+=(p.iz*speed-p.vz)*k;
-    p.x=Math.max(2-HALF,Math.min(HALF-2,p.x+p.vx*dt)); p.z=Math.max(1-HALF,Math.min(HALF-1,p.z+p.vz*dt));
+    p.x=Math.max(4-HALF,Math.min(HALF-4,p.x+p.vx*dt)); p.z=Math.max(4-HALF,Math.min(HALF-4,p.z+p.vz*dt));
+    if(Math.hypot(p.vx,p.vz)>1){const d=Math.atan2(-p.vz,p.vx)-p.a;p.a+=Math.atan2(Math.sin(d),Math.cos(d))*k;}
+    const at=pieces(p);
     for(let i=0;i<FOOD;i++){
       const f=r.food[i];
-      if(f&&Math.abs(f[0]-p.x)<2.5&&Math.abs(f[1]-p.z)<1.5){
+      if(f&&at.some(([x,z])=>Math.hypot(f[0]-x,f[1]-z)<2.3)){
         r.food[i]=null; r.due.push([now+3000,i]); io.to('r'+r.id).emit('food',i,null,p.id,f[3]);
         const v=f[3]?2:1;p.got+=v;p.c+=v;if(p.c>=8){p.c-=8;p.h++;}
       }
@@ -149,9 +162,10 @@ function step(r,dt,now){
   const alive=[...r.players.values()].sort((a,b)=>b.h-a.h);
   for(const a of alive) for(const b of alive){
     if(!r.players.has(a.id)||!r.players.has(b.id)||a.h<=b.h||a.safe>now||b.safe>now)continue;
-    if(Math.abs(a.x-b.x)<4&&Math.abs(a.z-b.z)<2){
+    if(pieces(a).some(([x,z])=>pieces(b).some(([u,v])=>Math.hypot(x-u,z-v)<3.2))){
       a.h+=b.h;a.kills++;
-      if(b.socket)b.socket.emit('dead',{by:a.name,got:b.got,kills:b.kills,h:b.h});
+      if(b.acc){const w=acct(b.acc);w.coins=(w.coins||0)+b.h;save();}
+      if(b.socket)b.socket.emit('dead',{by:a.name,got:b.got,kills:b.kills,h:b.h,earned:b.acc?b.h:0,...wallet(b.acc)});
       remove(b); io.to('r'+r.id).emit('eaten',a.name,b.name,a.id,b.x,b.z,b.color);
     }
   }
@@ -163,7 +177,7 @@ setInterval(()=>{
   for(const r of rooms.values()){
     try{
       step(r,dt,now);
-      if(n%2)io.to('r'+r.id).volatile.emit('state',[...r.players.values()].map(p=>[p.id,p.name,p.color,+p.x.toFixed(2),+p.z.toFixed(2),+p.vx.toFixed(1),+p.vz.toFixed(1),p.h,p.c]));
+      if(n%2)io.to('r'+r.id).volatile.emit('state',[...r.players.values()].map(p=>[p.id,p.name,p.color,+p.x.toFixed(2),+p.z.toFixed(2),+p.vx.toFixed(1),+p.vz.toFixed(1),p.h,p.c,+p.a.toFixed(2),p.split?1:0,p.skin,Math.max(0,Math.ceil((p.cd-now)/1000))]));
     }catch(e){console.error('Room',r.id,e);for(const p of [...r.players.values()]){p.socket?.disconnect(true);remove(p);}}
   }
   if(n%30===0)io.emit('stats',{online:names.size,servers:rooms.size});

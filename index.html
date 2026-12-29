@@ -25,6 +25,10 @@ input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:11px;p
 #perf{position:fixed;right:10px;bottom:8px;text-align:right;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
 #toast{position:fixed;top:14%;width:100%;text-align:center;font-size:20px;font-weight:600;text-shadow:0 2px 8px #000;transition:opacity .4s;pointer-events:none;z-index:4}
 [hidden]{display:none!important}
+#log{position:fixed;right:14px;top:14px;z-index:2;text-align:right}#menu[hidden]~#log{display:none}#log>button{width:36px;height:36px;border-radius:18px;font-size:18px}
+#log>div{width:min(300px,85vw);max-height:80vh;overflow:auto;text-align:left;padding:16px;margin-top:0;border-radius:16px;background:#141a35f2;opacity:0;visibility:hidden;translate:30px 0;transition:.25s .1s}#log:hover>div,#log:focus-within>div{opacity:1;visibility:visible;translate:0}#log li{margin-left:18px;color:#c6cdec}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}.card{background:#ffffff0c;border-radius:12px;padding:10px;text-align:center}.card i{display:block;height:70px;border-radius:8px;margin-bottom:6px;cursor:pointer}.card button{width:100%}
+.arrow{position:fixed;left:0;top:0;font-size:18px;pointer-events:none;text-shadow:0 0 4px #000}#won{font-size:28px;font-weight:900;color:#ffd21e}
 </style></head><body>
 <div id="menu" class="p"><h1>BRICK.IO</h1><p>BUILD. STACK. DOMINATE.</p>
 <input id="name" maxlength="16" placeholder="Username" autocomplete="off"><div id="avail">&nbsp;</div>
@@ -34,15 +38,17 @@ input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:11px;p
 <div id="pc" hidden><input id="title" maxlength="24" placeholder="Server name"><input id="cap" type="number" min="2" max="50" value="50" aria-label="Maximum players"><button class="go" id="make">Create and join</button></div>
 <div id="pj" hidden><input id="code" maxlength="8" placeholder="Server code"><button class="go" id="joincode">JOIN</button></div>
 <div class="row"><button id="bf">👥 FRIENDS</button><button id="bi">✉ INVITES <b id="badge"></b></button></div>
-<div class="row"><button id="bs">⚙ SETTINGS</button></div><p id="stats">Connecting…</p></div>
-<div id="hud" hidden><div class="p" id="lb"></div><div class="p" id="bl">Tower height <b id="height">1</b><div id="count" style="clear:both"></div><div id="bar"><div id="fill"></div></div></div></div>
+<div class="row"><button id="bsh">🛒 SHOP</button><button id="bs">⚙ SETTINGS</button></div><p>🪙 <b class="coins">0</b> coins</p><p id="stats">Connecting…</p></div>
+<div id="log"><button aria-label="Changelog">!</button><div></div></div>
+<div id="arrowbox"></div><div id="shop" class="p modal" hidden><h2>Skin shop</h2><p>🪙 <b class="coins">0</b> coins. Click a preview to try it on.</p><div id="grid"></div><button id="shclose">Back</button></div>
+<div id="hud" hidden><div class="p" id="lb"></div><div class="p" id="bl">Tower height <b id="height">1</b><div id="count" style="clear:both"></div><div id="bar"><div id="fill"></div></div><small id="cd"></small></div></div>
 <div id="perf"></div>
 <div id="pause" class="p modal small" hidden><h2>BRICK.IO – PAUSED</h2><button class="go" id="resume">RESUME</button>
 <div class="row"><button id="ps">SETTINGS</button></div><div class="row"><button id="pf">FRIENDS</button></div><div class="row"><button id="pi">INVITE FRIENDS</button></div><div class="row"><button id="exit">LEAVE GAME</button></div>
 <p id="pcode" hidden>Server code <b></b> <button id="copy">Copy</button></p></div>
-<div id="set" class="p modal" hidden><h2>Settings</h2><div id="cols"><nav id="tabs"><button data-t="General">General</button><button data-t="Graphics">Graphics</button><button data-t="Audio">Audio</button><button data-t="Gameplay">Gameplay</button><button data-t="Performance">Performance</button></nav><div id="panes"><div data-p="General"><label><span>Player names<small></small></span><input id="shownames" type="checkbox" checked></label><label><span>Leaderboard<small></small></span><input id="showlb" type="checkbox" checked></label><label><span>Camera sensitivity<small>How quickly the camera follows</small></span><input id="sens" type="range" min="2" max="12" step="1" value="6"></label><label><span>Camera zoom<small></small></span><input id="zoom" type="range" min="0.7" max="1.6" step=".05" value="1"></label></div><div data-p="Graphics"><label><span>Quality<small>Sets everything below</small></span><select id="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2" selected>High</option><option value="3">Ultra</option><option value="4">RTX / Ultra Realism</option></select></label><label><span>RTX / Ultra Realism<small>Simulated with WebGL, not hardware ray tracing</small></span><input id="rtx" type="checkbox"></label><label><span>Shadows<small></small></span><select id="shq"><option value="0">Off</option><option value="1">Low</option><option value="2" selected>High</option><option value="3">Ultra</option></select></label><label><span>Reflections<small></small></span><select id="rfq"><option value="0">Off</option><option value="1" selected>Standard</option><option value="2">Strong</option></select></label><label><span>Anti-aliasing<small></small></span><select id="aaq"><option value="0">Off</option><option value="1" selected>Smooth</option><option value="2">Supersampled</option></select></label><label><span>Ambient occlusion<small>Soft contact shading</small></span><input id="aoq" type="checkbox"></label><label><span>Effects<small>Glow and debris</small></span><select id="fxq"><option value="0" selected>Simple</option><option value="1">Full</option></select></label></div><div data-p="Audio"><label><span>Master<small></small></span><input id="vol" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Music<small></small></span><input id="vm" type="range" min="0" max="1" step=".05" value="0.3"></label><label><span>Brick collection<small></small></span><input id="vc" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Tower upgrade<small></small></span><input id="vu" type="range" min="0" max="1" step=".05" value="0.9"></label><label><span>Interface<small></small></span><input id="vi" type="range" min="0" max="1" step=".05" value="0.5"></label></div><div data-p="Gameplay"><label><span>Arrow keys<small>Move with arrows as well as WASD</small></span><input id="arrows" type="checkbox" checked></label><label><span>Camera follows height<small>Zoom out as your tower grows</small></span><input id="follow" type="checkbox" checked></label><label><span>Notifications<small></small></span><input id="shownotes" type="checkbox" checked></label></div><div data-p="Performance"><label><span>FPS counter<small></small></span><input id="showfps" type="checkbox"></label><label><span>Ping<small></small></span><input id="showping" type="checkbox"></label><label><span>Render statistics<small>Draw calls and triangles</small></span><input id="showstats" type="checkbox"></label></div></div></div><button id="close">Back</button></div>
+<div id="set" class="p modal" hidden><h2>Settings</h2><div id="cols"><nav id="tabs"><button data-t="General">General</button><button data-t="Graphics">Graphics</button><button data-t="Audio">Audio</button><button data-t="Gameplay">Gameplay</button><button data-t="Performance">Performance</button></nav><div id="panes"><div data-p="General"><label><span>Player names<small></small></span><input id="shownames" type="checkbox" checked></label><label><span>Leaderboard<small></small></span><input id="showlb" type="checkbox" checked></label><label><span>Camera sensitivity<small>How quickly the camera follows</small></span><input id="sens" type="range" min="2" max="12" step="1" value="6"></label><label><span>Camera zoom<small></small></span><input id="zoom" type="range" min="0.7" max="1.6" step=".05" value="1"></label></div><div data-p="Graphics"><label><span>Quality<small>Sets everything below</small></span><select id="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2" selected>High</option><option value="3">Ultra</option><option value="4">RTX / Ultra Realism</option></select></label><label><span>RTX / Ultra Realism<small>Simulated with WebGL, not hardware ray tracing</small></span><input id="rtx" type="checkbox"></label><label><span>Shadows<small></small></span><select id="shq"><option value="0">Off</option><option value="1">Low</option><option value="2" selected>High</option><option value="3">Ultra</option></select></label><label><span>Reflections<small></small></span><select id="rfq"><option value="0">Off</option><option value="1" selected>Standard</option><option value="2">Strong</option></select></label><label><span>Anti-aliasing<small></small></span><select id="aaq"><option value="0">Off</option><option value="1" selected>Smooth</option><option value="2">Supersampled</option></select></label><label><span>Ambient occlusion<small>Soft contact shading</small></span><input id="aoq" type="checkbox"></label><label><span>Effects<small>Glow and debris</small></span><select id="fxq"><option value="0" selected>Simple</option><option value="1">Full</option></select></label></div><div data-p="Audio"><label><span>Master<small></small></span><input id="vol" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Music<small></small></span><input id="vm" type="range" min="0" max="1" step=".05" value="0.3"></label><label><span>Brick collection<small></small></span><input id="vc" type="range" min="0" max="1" step=".05" value="0.6"></label><label><span>Tower upgrade<small></small></span><input id="vu" type="range" min="0" max="1" step=".05" value="0.9"></label><label><span>Interface<small></small></span><input id="vi" type="range" min="0" max="1" step=".05" value="0.5"></label></div><div data-p="Gameplay"><label><span>Camera follows height<small>Zoom out as your tower grows</small></span><input id="follow" type="checkbox" checked></label><label><span>Notifications<small></small></span><input id="shownotes" type="checkbox" checked></label></div><div data-p="Performance"><label><span>FPS counter<small></small></span><input id="showfps" type="checkbox"></label><label><span>Ping<small></small></span><input id="showping" type="checkbox"></label><label><span>Render statistics<small>Draw calls and triangles</small></span><input id="showstats" type="checkbox"></label></div></div></div><button id="close">Back</button></div>
 <div id="fr" class="p modal" hidden><h2>Friends</h2><div class="row"><input id="q" maxlength="16" placeholder="Search by exact username" style="flex:1"><button id="search" style="flex:none">Search</button></div><div id="found"></div><div id="flist"></div><div class="row"><button id="fclose">Back</button></div></div>
-<div id="dead" class="p modal small" hidden><h2 id="by"></h2><p id="res"></p><button class="go" id="again">PLAY AGAIN</button><div class="row"><button id="home">Main menu</button></div></div>
+<div id="dead" class="p modal small" hidden><h2>YOU WERE ELIMINATED</h2><p id="by"></p><p id="res" style="white-space:pre-line"></p><p id="won"></p><p>🪙 <b class="coins">0</b></p><button class="go" id="again">PLAY AGAIN</button><div class="row"><button id="home">Main menu</button></div></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -56,6 +62,7 @@ input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:11px;p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="config.js"></script>
 <script>
 const SERVER=''; // Only for GitHub Pages: your server URL, e.g. 'https://brickio.onrender.com'
 const $=id=>document.getElementById(id), store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -80,6 +87,18 @@ function plastic(c){let m;
   else if(G.rfq)m=new THREE.MeshStandardMaterial({color:c,roughness:G.rfq>1?.3:.5,envMap:env,envMapIntensity:G.rfq*.3});
   else m=new THREE.MeshPhongMaterial({color:c,shininess:60,specular:'#444444'});
   m.userData.plastic=true;return m;}
+const clock={value:0};
+function skinned(m,id){const k=CONFIG.skins[id];if(!k)return m;m.color.set('#ffffff');m.userData.skin=id;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{ca:{value:new THREE.Color(k[2])},cb:{value:new THREE.Color(k[3])},T:clock});
+    s.vertexShader='varying vec3 vs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvs=(instanceMatrix*vec4(position,1.)).xyz;');
+    const g=['','t=.5+.5*sin(vs.y*2.+sin(vs.x*2.+T)+vs.z);','glow=vec3(step(.985,fract(sin(dot(floor(vs*6.),vec3(12.9,78.2,37.7)))*43758.5)));',
+      't=step(.82,fract(vs.y*.85+vs.x*.25));glow=mix(cb,vec3(.6,0.,1.),step(0.,vs.x))*t;','t=smoothstep(.72,1.,1.-abs(sin(vs.x*2.3+sin(vs.y*3.+T)*1.5+vs.z*2.)));glow=cb*t;',
+      'glow=vec3(step(.975,fract(sin(dot(floor(vs*8.),vec3(12.9,78.2,37.7)))*43758.5)));',''][k[4]];
+    const rainbow=k[4]===6?'c=.55+.45*cos(6.283*(vs.y*.12+vs.x*.1-T*.2+vec3(0.,.33,.67)));':'';
+    s.fragmentShader='uniform vec3 ca,cb;uniform float T;varying vec3 vs;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      float t=.5+.5*sin(vs.y*.55+vs.x*.5);vec3 glow=vec3(0.);${g}
+      vec3 c=mix(ca,cb,t);${rainbow}diffuseColor.rgb=c;totalEmissiveRadiance+=glow*.7;`);};
+  m.customProgramCacheKey=()=>'skin'+k[4];return m;}
 // One stud shape, shared by the floor and every brick
 const STUD_R=.3,STUD_H=.22,STUD=new THREE.LatheGeometry([[STUD_R,0],[STUD_R,STUD_H-.04],[STUD_R-.04,STUD_H],[0,STUD_H]].map(p=>new THREE.Vector2(...p)),12);
 // Rounded box with studs, merged into one geometry so a whole tower is one draw call
@@ -118,9 +137,10 @@ function tower(color,name){
   const part=new THREE.InstancedMesh(unit,m.material,8);part.castShadow=true;part.frustumCulled=false;part.count=0;g.add(part);
   const l=name?label(name):null;if(l)g.add(l);scene.add(g);return{g,m,part,l,h:0,c:0,fly:0,drop:0};
 }
-function stack(t,h){const n=Math.min(h,MAX);for(let i=0;i<n;i++){dummy.position.set(0,i*BH+(i===n-1?t.drop:0),0);dummy.updateMatrix();t.m.setMatrixAt(i,dummy.matrix);}t.m.count=n;
-  // Collected studs build the next layer, one eighth at a time
-  t.part.material=t.m.material;t.part.count=Math.max(0,t.c-t.fly);for(let i=0;i<t.part.count;i++){dummy.position.set((i>>1)-1.5,n*BH,(i&1)-.5);dummy.updateMatrix();t.part.setMatrixAt(i,dummy.matrix);}t.part.instanceMatrix.needsUpdate=true;t.m.instanceMatrix.needsUpdate=true;if(t.l)t.l.position.y=n*BH+2.5;}
+function stack(t,h){const n=Math.min(h,MAX),a=t.s>0?Math.ceil(n/2):n;
+  for(let i=0;i<n;i++){const second=i>=a;dummy.position.set(0,(second?i-a:i)*BH+(i===n-1?t.drop:0),(second?2.2:-2.2)*(t.s||0));dummy.updateMatrix();t.m.setMatrixAt(i,dummy.matrix);}t.m.count=n;t.m.instanceMatrix.needsUpdate=true;
+  t.part.material=t.m.material;t.part.count=Math.max(0,t.c-t.fly);for(let i=0;i<t.part.count;i++){dummy.position.set((i>>1)-1.5,a*BH,(i&1)-.5-2.2*(t.s||0));dummy.updateMatrix();t.part.setMatrixAt(i,dummy.matrix);}t.part.instanceMatrix.needsUpdate=true;
+  t.top=a*BH;if(t.l)t.l.position.y=t.top+2.5;}
 function drop(t){scene.remove(t.g);t.m.material.dispose();t.m.dispose();t.part.dispose();if(t.l){t.l.material.map.dispose();t.l.material.dispose();}}
 function clear(){players.forEach(drop);players.clear();pred=null;}
 const preview=tower(color);preview.g.userData.p=1;preview.h=1;stack(preview,1);
@@ -169,20 +189,19 @@ let friends={friends:[],incoming:[],outgoing:[],invites:[]},paused=false,invitin
 let key=store.get('key');if(!key){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');store.set('key',key);}
 const auth=done=>sock.emit('auth',{key,name:$('name').value||store.get('name')},r=>{if(r.err)return toast(r.err,true);store.set('account','1');store.set('name',$('name').value);done&&done();});
 const btn=(a,n,t)=>`<button data-a="${a}" data-n="${n}">${t}</button>`, line=(t,b='')=>`<div class="row"><span>${t}</span>${b}</div>`;
-function drawFriends(){
-  const f=friends,sec=(t,l,empty)=>`<h3>${t}</h3>`+(l.join('')||line(empty));
-  const list=on=>f.friends.filter(x=>x.on===on).map(x=>line((on?'🟢 ':'⚪ ')+x.name,(on&&inviting&&playing?btn('invite',x.name,'Invite'):'')+btn('remove',x.name,'Remove')));
-  $('flist').innerHTML=sec('Game invites',f.invites.map(v=>line(`${v.from}: ${v.title} (${v.n}/${v.cap})`,btn('join',v.id,'Accept')+btn('no',v.id,'Decline'))),'No invites yet.')
-    +sec('Online',list(true),'No friends online.')+sec('Offline',list(false),'Nobody here.')
-    +sec('Incoming requests',f.incoming.map(n=>line(n,btn('accept',n,'Accept')+btn('decline',n,'Decline'))),'None.')
-    +sec('Sent requests',f.outgoing.map(n=>line(n,btn('cancel',n,'Cancel'))),'None.');
+function drawFriends(){const f=friends;
+  $('flist').innerHTML=f.invites.map(v=>line(`✉ <b>${v.from}</b> invites you to ${v.title} (${v.n}/${v.cap})`,btn('join',v.id,'Accept')+btn('no',v.id,'Decline'))).join('')
+   +f.incoming.map(n=>line(`🔔 ${n} wants to be friends`,btn('accept',n,'Accept')+btn('decline',n,'Decline'))).join('')
+   +f.outgoing.map(n=>line(`<small>⏳ ${n}: request pending</small>`,btn('cancel',n,'✕'))).join('')
+   +'<h3>FRIENDS</h3>'+([...f.friends].sort((a,b)=>b.on-a.on).map(x=>line((x.on?'🟢 ':'⚪ ')+x.name+(x.on?' <small>Online</small>':' <small>Offline</small>'),(x.on?btn('invite',x.name,'Invite'):'')+btn('remove',x.name,'Remove'))).join('')||'<p>You haven\'t added any friends yet.</p>');
   $('badge').textContent=f.invites.length+f.incoming.length||'';}
 sock.on('social',d=>{friends=d;drawFriends();});sock.on('notice',t=>{toast(t,true);snd('join');});
 const act=(a,n,done)=>sock.emit('friend',{act:a,name:n},r=>{if(r.err)toast(r.err,true);else done&&done(r);});
-$('search').onclick=()=>{$('found').innerHTML='';act('search',$('q').value.trim(),r=>$('found').innerHTML=line((r.on?'🟢 Online: ':'⚪ Offline: ')+r.name,r.friend?'':btn('add',r.name,'Add friend')));};
+$('search').onclick=()=>{$('found').innerHTML='';act('search',$('q').value.trim(),r=>$('found').innerHTML=line((r.on?'🟢 Online: ':'⚪ Offline: ')+r.name,r.friend?'<small>Friends</small>':r.pending?'<small>Pending</small>':btn('add',r.name,'Add friend')));};
 $('fr').onclick=e=>{const {a,n}=e.target.dataset;if(!a)return;
   if(a==='join'){$('fr').hidden=true;if(playing){sock.emit('leave');menu();}join({invite:n});}
   else if(a==='no')sock.emit('noinvite',{id:n});
+  else if(a==='invite'&&!playing)toast('Join a server first, then invite.',true);
   else if(a==='invite')sock.emit('invite',{name:n},r=>toast(r.err||'Invite sent to '+n,true));
   else act(a,n,()=>{if(a==='add')$('found').innerHTML='';});};
 function setPause(v){paused=v;$('pause').hidden=!v;$('set').hidden=$('fr').hidden=true;for(const k in keys)keys[k]=0;sock.emit('input',[0,0]);snd('menu');}
@@ -205,7 +224,7 @@ function apply(){
   R.toneMapping=G.rtx?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;R.toneMappingExposure=1.15;
   sun.castShadow=G.shq>0;sun.shadow.mapSize.setScalar([512,1024,2048,4096][G.shq]);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.bias=-.0004;sun.shadow.radius=G.rtx?3:1;
   sun.intensity=G.rtx?1.1:.7;studs.visible=G.ratio>=1;
-  const made=new Map();scene.traverse(o=>{const m=o.material;if(!m)return;if(m.userData.plastic){if(!made.has(m)){made.set(m,plastic(m.color));m.dispose();}o.material=made.get(m);}else m.needsUpdate=true;});
+  const made=new Map();scene.traverse(o=>{const m=o.material;if(!m)return;if(m.userData.plastic){if(!made.has(m)){made.set(m,skinned(plastic(m.color),m.userData.skin));m.dispose();}o.material=made.get(m);}else m.needsUpdate=true;});
   composer?.passes.forEach(p=>p.dispose?.());composer?.renderTarget1.dispose();composer?.renderTarget2.dispose();composer=null;
   if(!G.ao&&!G.fx&&G.aaq!==1)return;
   try{const c=new THREE.EffectComposer(R),w=innerWidth,H=innerHeight,pr=R.getPixelRatio();
@@ -229,11 +248,37 @@ let ping=0;setInterval(()=>{const t=performance.now();if(sock.connected)sock.emi
 // Quiet generated music
 let note=0;setInterval(()=>{const v=$('vol').value*$('vm').value*.12;if(!ac||!v)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=[262,330,392,440,523,392,330,294][note++%8];g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start();o.stop(t+1);},600);
 const flights=[];
-sock.on('connect',()=>{if(store.get('account'))auth();check();if(playing&&token)sock.emit('join',{name:store.get('name'),color,token,...mode});});
+let bank={coins:0,owned:[],skin:''};
+function setBank(w){bank=w;for(const e of document.querySelectorAll('.coins'))e.textContent=w.coins;dress(w.skin);drawShop();}
+function dress(id){preview.m.material.dispose();preview.m.material=skinned(plastic(color),id);stack(preview,1);}
+function drawShop(){$('grid').innerHTML=Object.entries(CONFIG.skins).map(([id,k])=>{const own=bank.owned.includes(id),on=bank.skin===id;
+  return `<div class="card"><i data-try="${id}" style="background:${k[4]===6?'linear-gradient(135deg,red,orange,yellow,lime,cyan,blue,violet)':`linear-gradient(135deg,${k[2]},${k[3]})`}"></i>${k[0]}<small>${on?'Equipped':own?'Owned':'🪙 '+k[1]}</small><button data-a="${own?'equip':'buy'}" data-id="${on?'':id}">${on?'Unequip':own?'Equip':'Buy'}</button></div>`;}).join('');}
+$('grid').onclick=e=>{const {a,id,try:t}=e.target.dataset;if(t)dress(t);if(a)sock.emit('shop',{act:a,id},r=>r.err?toast(r.err,true):setBank(r));};
+$('bsh').onclick=()=>{drawShop();$('shop').hidden=false;snd('menu');};
+const shut=()=>{$('shop').hidden=true;dress(bank.skin);};$('shclose').onclick=shut;addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('shop').hidden)shut();});
+$('log').lastElementChild.innerHTML=`<b>BRICK.IO CHANGELOG</b><br>Version ${CONFIG.version}`+Object.entries(CONFIG.changelog).map(([t,l])=>`<h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
+addEventListener('keydown',e=>{if(e.code==='Space'&&playing&&!paused&&!e.repeat){e.preventDefault();document.activeElement.blur();sock.emit('split',{});}});
+const mouse=new THREE.Vector2(),ray=new THREE.Raycaster(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),aim=new THREE.Vector3(),scr=new THREE.Vector3();
+addEventListener('pointermove',e=>mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2));
+const crown=new THREE.Group(),gold=new THREE.MeshPhongMaterial({color:'#ffc400',emissive:'#664400',shininess:120,side:THREE.DoubleSide});
+crown.add(new THREE.Mesh(new THREE.CylinderGeometry(1,.9,.5,20,1,true),gold));
+for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.3,.8,8),gold);c.position.set(Math.cos(i*1.047),.6,Math.sin(i*1.047));crown.add(c);}
+const arrows=new Map();let leader=null;
+function point(){
+  for(const [id,el] of arrows)if(!players.has(id)||!playing){el.remove();arrows.delete(id);}
+  if(!playing)return;
+  for(const [id,p] of players){if(id===myId)continue;let el=arrows.get(id);
+    if(!el){el=document.createElement('div');el.className='arrow';el.style.color=p.col;$('arrowbox').append(el);arrows.set(id,el);}
+    scr.copy(p.g.position).project(cam);const off=Math.abs(scr.x)>.95||Math.abs(scr.y)>.95||scr.z>1;el.hidden=!off;if(!off)continue;
+    const me=players.get(myId);if(!me)continue;const ang=Math.atan2(p.g.position.z-me.g.position.z,p.g.position.x-me.g.position.x),r=1/Math.max(Math.abs(Math.cos(ang))/(innerWidth/2-28),Math.abs(Math.sin(ang))/(innerHeight/2-28));
+    el.textContent=id===leader?'♛➤':'➤';if(id===leader)el.style.color='#ffc400';else el.style.color=p.col;
+    el.style.transform=`translate(${innerWidth/2+Math.cos(ang)*r-9}px,${innerHeight/2+Math.sin(ang)*r-12}px) rotate(${ang}rad)`;}
+}
+sock.on('connect',()=>{sock.emit('wallet',{key},setBank);if(store.get('account'))auth();check();if(playing&&token)sock.emit('join',{name:store.get('name'),color,token,...mode});});
 sock.on('disconnect',()=>{if(playing)toast('Connection lost. Reconnecting…');$('stats').textContent='Connecting…';reset();});
 sock.on('stats',s=>{$('stats').textContent=`${s.online} players online, ${s.servers} active servers`;s.n=s.online;window.online=s.online;});
 sock.on('refused',t=>{if(playing)menu();reset();toast(t,true);});
-sock.on('joined',m=>{clear();playing=true;paused=false;$('pause').hidden=$('set').hidden=$('fr').hidden=true;$('pcode').hidden=!m.code;$('pcode').querySelector('b').textContent=m.code||'';room=m;mode={};if(m.code)mode={code:m.code};snd('join');myId=m.id;token=m.token;half=m.half;foods=m.food;
+sock.on('joined',m=>{$('shop').hidden=true;clear();playing=true;paused=false;$('pause').hidden=$('set').hidden=$('fr').hidden=true;$('pcode').hidden=!m.code;$('pcode').querySelector('b').textContent=m.code||'';room=m;mode={};if(m.code)mode={code:m.code};snd('join');myId=m.id;token=m.token;half=m.half;foods=m.food;
   $('menu').hidden=$('dead').hidden=true;$('hud').hidden=false;preview.g.visible=false;reset();document.activeElement.blur();
   });
 sock.on('food',(i,f,pid,isRare)=>{if(!playing)return;const o=foods[i];foods[i]=f;const p=players.get(pid);if(f||!o||!p)return;
@@ -241,15 +286,15 @@ sock.on('food',(i,f,pid,isRare)=>{if(!playing)return;const o=foods[i];foods[i]=f
   flights.push({m,p,n,t:0,T:isRare?.6:.4,from:new THREE.Vector3(o[0],0,o[1])});});
 sock.on('state',list=>{
   if(!playing)return;const seen=new Set();
-  for(const [id,name,col,x,z,vx,vz,h,c] of list){
+  for(const [id,name,col,x,z,vx,vz,h,c,a,split,skin,cd] of list){
     seen.add(id);let p=players.get(id);
-    if(!p){p=tower(col,name);p.g.position.set(x,0,z);players.set(id,p);}
+    if(!p){p=tower(col,name);p.col=col;p.s=0;p.g.rotation.y=a;const old=p.m.material;p.m.material=skinned(plastic(col),skin);old.dispose();p.g.position.set(x,0,z);players.set(id,p);}
     if(p.h&&h>p.h)p.drop=6;
-    Object.assign(p,{id,name,x,z,vx,vz,h,c});stack(p,h);
+    Object.assign(p,{id,name,x,z,vx,vz,h,c,a,split});if(id===myId)$('cd').textContent=split?'SPACE: rejoin':cd?`SPACE: split in ${cd}s`:'SPACE: split ready';stack(p,h);
     if(id===myId){if(!pred)pred={x,z,vx,vz};$('height').textContent=h;$('count').textContent=`Bricks ${c} / 8`;$('fill').style.width=c*12.5+'%';}
   }
   players.forEach((p,id)=>{if(!seen.has(id)){drop(p);players.delete(id);}});
-  const top=[...players.values()].sort((a,b)=>b.h-a.h),rank=top.findIndex(p=>p.id===myId),show=top.slice(0,10);if(rank>9)show.push(top[rank]);
+  const top=[...players.values()].sort((a,b)=>b.h-a.h||a.id.localeCompare(b.id));leader=top[0]?.id;const rank=top.findIndex(p=>p.id===myId),show=top.slice(0,10);if(rank>9)show.push(top[rank]);
   $('lb').innerHTML='<b>Tallest bricks</b>'+show.map(p=>`<div class="${p.id===myId?'me':''}"><span>${top.indexOf(p)+1}. ${p.name}</span><span>${p.h}</span></div>`).join('');
 });
 const bits=[],cube=new THREE.BoxGeometry(1,.8,1);
@@ -258,13 +303,14 @@ sock.on('eaten',(a,b,aid,x,z,col)=>{
   for(let i=0;i<($('fxq').value>0?28:10);i++){const m=new THREE.Mesh(cube,plastic(col));m.position.set(x,1,z);scene.add(m);bits.push({m,v:new THREE.Vector3(Math.random()*16-8,Math.random()*14+5,Math.random()*16-8),t:1.2});}
 });
 sock.on('dead',d=>{playing=false;token=null;shake=1;snd('out');paused=false;$('hud').hidden=$('set').hidden=$('pause').hidden=$('fr').hidden=true;
-  $('by').textContent=d.by+' ate you';$('res').textContent=`Bricks collected: ${d.got}. Players eaten: ${d.kills}. Final height: ${d.h}.`;
+  $('by').textContent=d.by+' ate you';setBank(d);let got=0;const tick=setInterval(()=>{got=Math.min(d.earned,got+Math.max(1,Math.ceil(d.earned/30)));$('won').textContent=`+${got} COINS`;for(const e of document.querySelectorAll('.coins'))e.textContent=d.coins-d.earned+got;if(got>=d.earned)clearInterval(tick);},40);$('res').textContent=`Final tower height: ${d.h}\nBricks collected: ${d.got}\nPlayers eliminated: ${d.kills}`;
   setTimeout(()=>$('dead').hidden=false,700);});
 
 const keys={};onkeydown=e=>{if(playing){keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault();}};onkeyup=e=>keys[e.code]=0;onblur=()=>{for(const k in keys)keys[k]=0;};
-function input(){if(paused)return[0,0];const A=$('arrows').checked;let x=(keys.KeyD||(A&&keys.ArrowRight)||0)-(keys.KeyA||(A&&keys.ArrowLeft)||0),z=(keys.KeyS||(A&&keys.ArrowDown)||0)-(keys.KeyW||(A&&keys.ArrowUp)||0);const l=Math.hypot(x,z)||1;return[x/l,z/l];}
+function input(){const me=players.get(myId);if(paused||!me)return[0,0];
+  ray.setFromCamera(mouse,cam);if(!ray.ray.intersectPlane(floor,aim))return[0,0];
+  const x=aim.x-me.g.position.x,z=aim.z-me.g.position.z,d=Math.hypot(x,z);return d<1?[0,0]:[x/d,z/d];}
 setInterval(()=>{if(playing)sock.emit('input',input());},33);
-
 const look=new THREE.Vector3(),want=new THREE.Vector3();let last=performance.now(),frames=0,ft=0,fps=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
@@ -276,10 +322,12 @@ function frame(now){
       const [ix,iz]=input(),s=speedOf(p.h),k=Math.min(1,dt*10),f=Math.min(1,dt*4);
       pred.vx+=(ix*s-pred.vx)*k;pred.vz+=(iz*s-pred.vz)*k;pred.x+=pred.vx*dt;pred.z+=pred.vz*dt;
       pred.x+=(p.x+p.vx*.08-pred.x)*f;pred.z+=(p.z+p.vz*.08-pred.z)*f;
-      pred.x=Math.max(2-half,Math.min(half-2,pred.x));pred.z=Math.max(1-half,Math.min(half-1,pred.z));
+      pred.x=Math.max(4-half,Math.min(half-4,pred.x));pred.z=Math.max(4-half,Math.min(half-4,pred.z));
       p.g.position.set(pred.x,0,pred.z);
     }else p.g.position.lerp(want.set(p.x,0,p.z),Math.min(1,dt*12));
     if(p.drop>0){p.drop=Math.max(0,p.drop-dt*25);stack(p,p.h);if(!p.drop&&p===me)snd('upgrade');}
+    const turn=p.a-p.g.rotation.y;p.g.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*10);
+    const goal=p.split?1:0;if(p.s!==goal){p.s+=Math.sign(goal-p.s)*Math.min(Math.abs(goal-p.s),dt*3);stack(p,p.h);}
     if(p.l)p.l.visible=$('shownames').checked;
   });
   let rn=0;for(let i=0;i<1369;i++){let f=foods[i];if(f&&f[3]&&rn<200){dummy.position.set(f[0],.3+Math.sin(t*4+i)*.2,f[1]);dummy.rotation.y=t*2+i;dummy.updateMatrix();rare.setMatrixAt(rn,dummy.matrix);rare.setColorAt(rn,COLS[f[2]]);dummy.position.y=.5;dummy.updateMatrix();halo.setMatrixAt(rn++,dummy.matrix);f=null;}dummy.position.set(f?f[0]:0,f?.15+Math.sin(t*3+i)*.1:-20,f?f[1]:0);dummy.rotation.y=t+i;dummy.updateMatrix();small.setMatrixAt(i,dummy.matrix);if(f)small.setColorAt(i,COLS[f[2]]);}
@@ -287,11 +335,11 @@ function frame(now){
   dummy.rotation.y=0;small.instanceMatrix.needsUpdate=true;small.instanceColor.needsUpdate=true;
   for(let i=bits.length;i--;){const b=bits[i];b.v.y-=30*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*6;if((b.t-=dt)<0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1);}}
   for(let i=flights.length;i--;){const f=flights[i],u=Math.min(1,(f.t+=dt)/f.T),g=f.p.g.position;
-    f.m.position.set(g.x,Math.min(f.p.h,MAX)*BH,g.z).sub(f.from).multiplyScalar(u*u).add(f.from);f.m.position.y+=Math.sin(u*Math.PI)*(f.n*3);f.m.rotation.y=(1-u)*6;
+    f.m.position.set(g.x-Math.sin(f.p.g.rotation.y)*2.2*f.p.s,f.p.top||BH,g.z-Math.cos(f.p.g.rotation.y)*2.2*f.p.s).sub(f.from).multiplyScalar(u*u).add(f.from);f.m.position.y+=Math.sin(u*Math.PI)*(f.n*3);f.m.rotation.y=(1-u)*6;
     if(u===1){scene.remove(f.m);f.m.material.dispose();flights.splice(i,1);f.p.fly-=f.n;if(players.get(f.p.id)===f.p){stack(f.p,f.p.h);if(f.p===me)snd(f.n>1?'rare':'collect');}}}
   const k=1-Math.exp(-dt*$('sens').value);
   if(me){
-    const h=Math.min(me.h,MAX)*BH,d=(24+($('follow').checked?h*1.4:12))*$('zoom').value;cam.clearViewOffset();
+    const h=Math.min(me.h,MAX)*BH,d=(24+(me.split?6:0)+($('follow').checked?h*1.4:12))*$('zoom').value;cam.clearViewOffset();
     look.lerp(want.set(me.g.position.x,h*.5,me.g.position.z),k);
     cam.position.lerp(want.set(look.x,h*.5+d,look.z+d*.75),k);
     scene.fog.near=d*2.5;scene.fog.far=d*6;
@@ -300,7 +348,8 @@ function frame(now){
     cam.setViewOffset(innerWidth,innerHeight,innerWidth>800?-innerWidth*.18:0,innerWidth>800?0:innerHeight*.3,innerWidth,innerHeight);
   }
   if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake;}
-  cam.lookAt(look);sun.position.set(look.x+30,look.y+70,look.z+20);sun.target.position.copy(look);
+  cam.lookAt(look);cam.updateMatrixWorld();clock.value=t;point();
+  const king=playing&&players.get(leader);if(king){if(crown.parent!==king.g)king.g.add(crown);crown.position.set(0,king.top+1.3+Math.sin(t*3)*.25,-2.2*king.s);crown.rotation.y=t;}else crown.parent?.remove(crown);sun.position.set(look.x+30,look.y+70,look.z+20);sun.target.position.copy(look);
   R.info.reset();composer?composer.render():R.render(scene,cam);
 }
 requestAnimationFrame(frame);
